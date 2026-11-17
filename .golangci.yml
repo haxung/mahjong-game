@@ -1,0 +1,77 @@
+version: "2"
+
+run:
+  relative-path-mode: cfg
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - depguard
+    - forbidigo
+    - errcheck
+    - govet
+    - ineffassign
+    - nolintlint
+    - staticcheck
+    - unused
+  settings:
+    depguard:
+      rules:
+        rules-core:
+          files:
+            - '${config-path}/rules/**/*.go'
+          # Deny entries always override the standard-library allow list.
+          list-mode: original
+          allow:
+            - $gostd
+            - mahjong/rules/
+            - mahjong/pkg/engineapi$
+          deny:
+            - pkg: net$
+              desc: Rules must not perform network IO.
+            - pkg: net/
+              desc: Rules must not perform network IO.
+            - pkg: database/
+              desc: Persistence belongs to infrastructure adapters.
+            - pkg: os$
+              desc: Rules must not access process state or the filesystem.
+            - pkg: os/
+              desc: Rules must not access process state or spawn processes.
+            - pkg: syscall$
+              desc: Rules must not access operating system services.
+            - pkg: syscall/
+              desc: Rules must not access operating system services.
+            - pkg: unsafe$
+              desc: Rules must not bypass memory safety.
+            - pkg: math/rand
+              desc: Random material must be supplied explicitly by the host.
+            - pkg: crypto/rand$
+              desc: Random material must be supplied explicitly by the host.
+    forbidigo:
+      analyze-types: true
+      exclude-godoc-examples: false
+      forbid:
+        - pattern: '^time\.(Now|Since|Until|Sleep|After|AfterFunc|NewTimer|NewTicker|Tick)$'
+          pkg: '^time$'
+          msg: Rules must receive time explicitly and must not schedule work.
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    presets: []
+    rules:
+      - linters:
+          - forbidigo
+        path-except: '^rules/'
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - mahjong

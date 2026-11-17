@@ -1,0 +1,16 @@
+{
+  "discard_waits": {
+    "108": "HA==",
+    "115": "Gw=="
+  },
+  "hand": [108, 115],
+  "drawn": 108,
+  "tenpai": true,
+  "waits": "HA==",
+  "furiten": {
+    "discard": false,
+    "temporary": false,
+    "riichi": false,
+    "tiles": null
+  }
+}

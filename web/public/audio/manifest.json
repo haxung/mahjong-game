@@ -1,0 +1,547 @@
+{
+  "version": "v1.0.0",
+  "status": "已接入客户端；人工听感与循环接缝待验收",
+  "license": "CC0-1.0",
+  "missing": [
+    "牌名报读",
+    "吃碰杠立直自摸荣和／和的人声宣言"
+  ],
+  "packs": {
+    "casino": {
+      "author": "Kenney",
+      "source_page": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-11-08",
+      "source_page_sha256": "d82396c2311ed64fe64d0b80133b0239bdb15cab11f29bfdf10a1b0e645282a0",
+      "license_evidence": "Author page license field: CC0; links to Creative Commons publicdomain/zero/1.0/.",
+      "download_url": "https://opengameart.org/sites/default/files/kenney_casino-audio.zip",
+      "archive_sha256": "f36250766ac5bc378c13708ddf12a23a8e54a3251f8d482c7536e51b5dbafa18",
+      "license_file": "licenses/casino.txt"
+    },
+    "interface": {
+      "author": "Kenney",
+      "source_page": "https://opengameart.org/content/interface-sounds",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-11-08",
+      "source_page_sha256": "3059e2e42c66ec4b22ba13464bd894ab72acda7eb9858483da89d24a2949dc6b",
+      "license_evidence": "Author page license field: CC0; links to Creative Commons publicdomain/zero/1.0/.",
+      "download_url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "archive_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+      "license_file": "licenses/interface.txt"
+    },
+    "jingles": {
+      "author": "Kenney",
+      "source_page": "https://opengameart.org/content/85-short-music-jingles",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-11-08",
+      "source_page_sha256": "5d5db4a8bdd523c50d6ef807ac8b9afa416ddc85faaf0320e3332faf9448dd0d",
+      "license_evidence": "Author page license field: CC0; links to Creative Commons publicdomain/zero/1.0/.",
+      "download_url": "https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip",
+      "archive_sha256": "be324b6cf26e35c95c2a344569a2470512819d0246cc81328bef3499de3682e5",
+      "license_file": "licenses/jingles.txt"
+    },
+    "heavenly": {
+      "author": "isaiah658",
+      "source_page": "https://opengameart.org/content/heavenly-loop",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-11-08",
+      "source_page_sha256": "37ce7633a87f80c783ae2f6fe11a4923399fd4e697eee5b80f9e5d0dffd13500",
+      "license_evidence": "Author page license field: CC0; links to Creative Commons publicdomain/zero/1.0/.",
+      "download_url": "https://opengameart.org/sites/default/files/Heavenly%20Loop_0.ogg",
+      "original_sha256": "a842e9e054019132cacc8fd352e7b31c000ebb51e0b227a2511e1bccb4eb166e"
+    },
+    "generated-calls": {
+      "author": "Mahjong project",
+      "source_page": "SOURCE.md#动作提示音",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence": "Original mathematical synthesis dedicated to CC0; no third-party samples."
+    }
+  },
+  "assets": [
+    {
+      "id": "bgm-calm",
+      "group": "BGM",
+      "label": "Heavenly Loop：舒缓氛围",
+      "note": "作者标为无缝循环，实际游戏衔接待试听验收。",
+      "pack": "heavenly",
+      "original_member": "Heavenly Loop_0.ogg",
+      "duration_seconds": 33.652,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "bgm/bgm-calm.ogg",
+          "bytes": 1224922,
+          "sha256": "a842e9e054019132cacc8fd352e7b31c000ebb51e0b227a2511e1bccb4eb166e"
+        },
+        {
+          "path": "bgm/bgm-calm.mp3",
+          "bytes": 539628,
+          "sha256": "28c0acb11fc8c3a825583a84d17b803a3369b26b807c83c1a37b3c050b92edaf"
+        }
+      ]
+    },
+    {
+      "id": "tile-draw-1",
+      "group": "桌面动作",
+      "label": "摸牌候选 1",
+      "note": "筹码操作声替代，非真实麻将录音。",
+      "pack": "casino",
+      "original_member": "Audio/chips-handle-1.ogg",
+      "duration_seconds": 0.616,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/tile-draw-1.ogg",
+          "bytes": 9374,
+          "sha256": "a2c495237fb0dc0dc96ccc2c9840572edd226e6459398ecb631c6c9f9e5408f0"
+        },
+        {
+          "path": "sfx/tile-draw-1.mp3",
+          "bytes": 10910,
+          "sha256": "7fd26b7da587212a27ba8ef7443e4e83f7a5b397f9a34d27ec45d721f2138882"
+        }
+      ]
+    },
+    {
+      "id": "tile-draw-2",
+      "group": "桌面动作",
+      "label": "摸牌候选 2",
+      "note": "筹码操作声替代，非真实麻将录音。",
+      "pack": "casino",
+      "original_member": "Audio/chips-handle-2.ogg",
+      "duration_seconds": 0.546,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/tile-draw-2.ogg",
+          "bytes": 8639,
+          "sha256": "099b6d7d3a71e7d22171a93d124e7366e326d32eb85d718ba29abded8a49c329"
+        },
+        {
+          "path": "sfx/tile-draw-2.mp3",
+          "bytes": 9656,
+          "sha256": "fd0766ceece90b65866178ae7d8a032c4f97b53ce5ceeaa118e69652dee0902b"
+        }
+      ]
+    },
+    {
+      "id": "tile-discard-1",
+      "group": "桌面动作",
+      "label": "出牌候选 1",
+      "note": "筹码落桌声替代。",
+      "pack": "casino",
+      "original_member": "Audio/chip-lay-1.ogg",
+      "duration_seconds": 0.172,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/tile-discard-1.ogg",
+          "bytes": 5720,
+          "sha256": "4b2111252ccb64eed67f171e061053849cfbb29873536c03948646f244a3905c"
+        },
+        {
+          "path": "sfx/tile-discard-1.mp3",
+          "bytes": 3804,
+          "sha256": "4cefa3fa8118742062b22b61cc280da15c16cebd124fd4e585f3de5559510d76"
+        }
+      ]
+    },
+    {
+      "id": "tile-discard-2",
+      "group": "桌面动作",
+      "label": "出牌候选 2",
+      "note": "筹码落桌声替代。",
+      "pack": "casino",
+      "original_member": "Audio/chip-lay-2.ogg",
+      "duration_seconds": 0.23,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/tile-discard-2.ogg",
+          "bytes": 6123,
+          "sha256": "8ca8b2d450741c04ed7b4ba51ed3f73c2400c8b3dbe83b974be4fe4774a76712"
+        },
+        {
+          "path": "sfx/tile-discard-2.mp3",
+          "bytes": 4640,
+          "sha256": "6f771df4d8d8e48e3435f46b043c0f16c56d26675ca5bcd57a9d846c3bafaa78"
+        }
+      ]
+    },
+    {
+      "id": "tile-discard-3",
+      "group": "桌面动作",
+      "label": "出牌候选 3",
+      "note": "筹码落桌声替代。",
+      "pack": "casino",
+      "original_member": "Audio/chip-lay-3.ogg",
+      "duration_seconds": 0.244,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/tile-discard-3.ogg",
+          "bytes": 6327,
+          "sha256": "bf24ebb417b6279568800dffdb0205d3ec8854c7efe179e8964755a6341727aa"
+        },
+        {
+          "path": "sfx/tile-discard-3.mp3",
+          "bytes": 5476,
+          "sha256": "2a7504b68b259cc974e34b3f3f67ddfa0b7d987578b00325156edd566b13c929"
+        }
+      ]
+    },
+    {
+      "id": "tile-meld",
+      "group": "桌面动作",
+      "label": "副露候选",
+      "note": "筹码碰撞声替代，无人声。",
+      "pack": "casino",
+      "original_member": "Audio/chips-collide-1.ogg",
+      "duration_seconds": 0.259,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/tile-meld.ogg",
+          "bytes": 6356,
+          "sha256": "f41b3d106360fc68ebc061a211d4265b4cb5fa1fbe86e4d57d3673510e2c3784"
+        },
+        {
+          "path": "sfx/tile-meld.mp3",
+          "bytes": 5058,
+          "sha256": "7bb687dd256ee139e2cf1df13411817e150d27046f82721160466baf054a7f0b"
+        }
+      ]
+    },
+    {
+      "id": "dice-roll",
+      "group": "桌面动作",
+      "label": "掷骰子",
+      "note": "骰子投掷声。",
+      "pack": "casino",
+      "original_member": "Audio/dice-throw-1.ogg",
+      "duration_seconds": 0.632,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/dice-roll.ogg",
+          "bytes": 9523,
+          "sha256": "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886"
+        },
+        {
+          "path": "sfx/dice-roll.mp3",
+          "bytes": 11327,
+          "sha256": "3f31900aeb7e230d662df5295c4ea711ab8418b94d6d07afdb3b1fe2fa7f2315"
+        }
+      ]
+    },
+    {
+      "id": "ui-select",
+      "group": "界面提示",
+      "label": "选牌",
+      "note": "首次提牌候选。",
+      "pack": "interface",
+      "original_member": "Audio/select_001.ogg",
+      "duration_seconds": 0.043,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/ui-select.ogg",
+          "bytes": 5468,
+          "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a"
+        },
+        {
+          "path": "sfx/ui-select.mp3",
+          "bytes": 1714,
+          "sha256": "3ed039fb59d1e56b8d2e8aa8e4efd85fbb0ec302dab78851683508bb64746a3a"
+        }
+      ]
+    },
+    {
+      "id": "ui-click",
+      "group": "界面提示",
+      "label": "点击",
+      "note": "按钮轻提示。",
+      "pack": "interface",
+      "original_member": "Audio/click_001.ogg",
+      "duration_seconds": 0.1,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 1
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/ui-click.ogg",
+          "bytes": 4876,
+          "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9"
+        },
+        {
+          "path": "sfx/ui-click.mp3",
+          "bytes": 2550,
+          "sha256": "50bd7691983bdec2e47d17f966ac44002d95e5357e0d2b013a062e734bdd74a6"
+        }
+      ]
+    },
+    {
+      "id": "ui-confirm",
+      "group": "界面提示",
+      "label": "确认",
+      "note": "确认完成候选。",
+      "pack": "interface",
+      "original_member": "Audio/confirmation_001.ogg",
+      "duration_seconds": 0.29,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 1
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/ui-confirm.ogg",
+          "bytes": 8968,
+          "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+        },
+        {
+          "path": "sfx/ui-confirm.mp3",
+          "bytes": 5894,
+          "sha256": "aea551241cb9526786b4ab5002f7c680abad0162ce99808572927af29620bd23"
+        }
+      ]
+    },
+    {
+      "id": "ui-error",
+      "group": "界面提示",
+      "label": "操作失败",
+      "note": "轻量错误提示候选。",
+      "pack": "interface",
+      "original_member": "Audio/error_001.ogg",
+      "duration_seconds": 0.165,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/ui-error.ogg",
+          "bytes": 7373,
+          "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433"
+        },
+        {
+          "path": "sfx/ui-error.mp3",
+          "bytes": 3804,
+          "sha256": "136f02e82da6ba824377c4045461996a6e4911ea3884b5d825af25ebf3e71e16"
+        }
+      ]
+    },
+    {
+      "id": "ui-turn",
+      "group": "界面提示",
+      "label": "轮到自己",
+      "note": "短提示候选，需试听确定音量。",
+      "pack": "interface",
+      "original_member": "Audio/glass_001.ogg",
+      "duration_seconds": 0.278,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 1
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/ui-turn.ogg",
+          "bytes": 6103,
+          "sha256": "183eebee20eb0a532b0b85104d139cbf2673eb66d95c3cc733ac9ea98362e7e8"
+        },
+        {
+          "path": "sfx/ui-turn.mp3",
+          "bytes": 5476,
+          "sha256": "b94eec45c9c07faeb2e6af201b01a1f9c3a3f2aafb87adf09625251c8aaebb30"
+        }
+      ]
+    },
+    {
+      "id": "win",
+      "group": "结算",
+      "label": "和牌",
+      "note": "非人声和牌短音候选。",
+      "pack": "jingles",
+      "original_member": "OGG/jingles_PIZZA/jingles_PIZZA09.ogg",
+      "duration_seconds": 0.569,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/win.ogg",
+          "bytes": 10872,
+          "sha256": "582b561bcfc53c90ef3fef8549829d3be8e01dcd9a0312363d8ed9ca83ed2565"
+        },
+        {
+          "path": "sfx/win.mp3",
+          "bytes": 10074,
+          "sha256": "a23f78b8c61de8f7f70447e0f1d1b336ebf214661098472e9181b75b35a89c3d"
+        }
+      ]
+    },
+    {
+      "id": "draw-game",
+      "group": "结算",
+      "label": "流局",
+      "note": "中性结算短音候选。",
+      "pack": "jingles",
+      "original_member": "OGG/jingles_PIZZA/jingles_PIZZA10.ogg",
+      "duration_seconds": 0.797,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/draw-game.ogg",
+          "bytes": 14004,
+          "sha256": "baf50beffc4cc2dbb92c9d596a22732a8b5249c7648b681c0df6d0af6c561478"
+        },
+        {
+          "path": "sfx/draw-game.mp3",
+          "bytes": 13835,
+          "sha256": "661ae1493e69135ad7cdfb7b92e2fe188350d90e4c30b5c9d263611c6511b0d1"
+        }
+      ]
+    },
+    {
+      "id": "match-end",
+      "group": "结算",
+      "label": "整场结束",
+      "note": "终局短音候选。",
+      "pack": "jingles",
+      "original_member": "OGG/jingles_STEEL/jingles_STEEL00.ogg",
+      "duration_seconds": 0.933,
+      "original_audio": {
+        "codec_name": "vorbis",
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "files": [
+        {
+          "path": "sfx/match-end.ogg",
+          "bytes": 15691,
+          "sha256": "8799eb726d784ae0aa1a9df80648a873ac60015bc00aea12c8e2dd1431a2bd7d"
+        },
+        {
+          "path": "sfx/match-end.mp3",
+          "bytes": 15925,
+          "sha256": "c607765762183dcd2344d3d9c30dad3fbca0385dbdd646bb2b7b284b5d4add04"
+        }
+      ]
+    },
+    {
+      "id": "call-chi",
+      "group": "动作提示",
+      "label": "吃",
+      "note": "原创合成短音，非人声。",
+      "pack": "generated-calls",
+      "duration_seconds": 0.25,
+      "processing": "tools/audio/calls.py: decaying sine harmonics, mono 44100 Hz; FFmpeg libmp3lame 128k, metadata removed.",
+      "files": [
+        {
+          "path": "sfx/call-chi.mp3",
+          "bytes": 5058,
+          "sha256": "61a6afb63b590d14bb257d9e26ee135d2f126393173a9e4cb30489f8998c49be"
+        }
+      ]
+    },
+    {
+      "id": "call-pon",
+      "group": "动作提示",
+      "label": "碰",
+      "note": "原创合成短音，非人声。",
+      "pack": "generated-calls",
+      "duration_seconds": 0.31,
+      "processing": "tools/audio/calls.py: decaying sine harmonics, mono 44100 Hz; FFmpeg libmp3lame 128k, metadata removed.",
+      "files": [
+        {
+          "path": "sfx/call-pon.mp3",
+          "bytes": 5894,
+          "sha256": "e193169871af939bc35465b277a7e0a5a9b9d86ef325baa3fb00b12558af108f"
+        }
+      ]
+    },
+    {
+      "id": "call-kan",
+      "group": "动作提示",
+      "label": "杠",
+      "note": "原创合成短音，非人声。",
+      "pack": "generated-calls",
+      "duration_seconds": 0.495,
+      "processing": "tools/audio/calls.py: decaying sine harmonics, mono 44100 Hz; FFmpeg libmp3lame 128k, metadata removed.",
+      "files": [
+        {
+          "path": "sfx/call-kan.mp3",
+          "bytes": 8820,
+          "sha256": "34ef357f6fcde62536eb3a4fca27d362b17a6ccfc81931864899a7db915955cb"
+        }
+      ]
+    }
+  ]
+}

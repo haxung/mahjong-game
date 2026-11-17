@@ -1,0 +1,18 @@
+listen_addr = "127.0.0.1:8080"
+dev_login = true
+bot_delay = "500ms"
+storage_driver = "sqlite"
+sqlite_path = "data/mahjong.sqlite"
+# database_url and audit_checkpoint_key should be injected with environment variables.
+
+[room_codes]
+issue_length = 6
+reuse_delay = "24h"
+
+[log]
+level = "info"
+file = "logs/server.log"
+max_size_mb = 100
+max_backups = 5
+max_age_days = 7
+compress = true

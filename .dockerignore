@@ -1,0 +1,13 @@
+.git
+bin
+data
+logs
+.env
+config.toml
+node_modules
+tools
+
+web/node_modules
+web/dist
+web/test-results
+web/playwright-report

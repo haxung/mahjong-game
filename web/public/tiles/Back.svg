@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" fill="none">
+  <defs>
+    <linearGradient id="jade" x1="5" y1="4" x2="55" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#429c90"/><stop offset=".5" stop-color="#23776e"/><stop offset="1" stop-color="#15594f"/>
+    </linearGradient>
+    <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="m4 0 4 4-4 4-4-4Z" stroke="#b6d9bd" stroke-opacity=".16" stroke-width=".7"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="58" height="78" rx="6" fill="url(#jade)" stroke="#144c45" stroke-width="2"/>
+  <rect x="5" y="5" width="50" height="70" rx="4" fill="url(#weave)" stroke="#c5d7af" stroke-opacity=".7"/>
+  <rect x="8" y="8" width="44" height="64" rx="2" stroke="#b4d4ba" stroke-opacity=".35"/>
+  <path d="m30 27 10 13-10 13-10-13Z" fill="#175d54" stroke="#c5d7af" stroke-width="1.2"/>
+  <path d="m30 33 5 7-5 7-5-7Z" stroke="#c5d7af" stroke-opacity=".7"/>
+  <path d="M7 3h46" stroke="#e3f2d6" stroke-opacity=".5" stroke-linecap="round"/>
+</svg>

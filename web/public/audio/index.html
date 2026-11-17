@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>麻将初版音材库 · CC0</title>
+  <style>
+    body { max-width: 900px; margin: 32px auto; padding: 0 20px; font: 16px/1.6 system-ui, sans-serif; color: #203039; background: #f5f7f6; }
+    article { padding: 16px; margin: 12px 0; border: 1px solid #ccd6d0; border-radius: 8px; background: white; }
+    h3 { margin: 0; } p { margin: 8px 0; } audio { width: min(100%, 440px); }
+    a { color: #12634e; } small { display: block; } #status { color: #714c12; }
+  </style>
+  <h1>麻将初版音材库</h1>
+  <p>19 项 CC0 音材（含 3 项原创动作短音）。已接入游戏，待人工听感验收；摸牌和出牌使用筹码声替代。无人声报牌或动作宣言。</p>
+  <p>点击播放试听，每次只播放一项。音量默认 35%；BGM 可单独切换循环。</p>
+  <p><a href="SOURCE.md">来源与使用说明</a> · <a href="manifest.json">逐文件清单</a> · <a href="licenses/CC0-1.0.txt">CC0 原文</a></p>
+  <label><input id="loop" type="checkbox" /> 循环试听 BGM</label>
+  <p id="status" role="status">正在加载清单…</p>
+  <main id="catalog"></main>
+  <script type="module">
+    const status = document.querySelector('#status');
+    const catalog = document.querySelector('#catalog');
+    const loop = document.querySelector('#loop');
+    const players = [];
+    try {
+      const response = await fetch('./manifest.json');
+      if (!response.ok) throw new Error('清单加载失败');
+      const manifest = await response.json();
+      for (const group of new Set(manifest.assets.map((asset) => asset.group))) {
+        const heading = document.createElement('h2');
+        heading.textContent = group;
+        catalog.append(heading);
+        for (const asset of manifest.assets.filter((item) => item.group === group)) {
+          const article = document.createElement('article');
+          const title = document.createElement('h3');
+          title.textContent = asset.label;
+          const note = document.createElement('p');
+          note.textContent = `${asset.note} 时长 ${asset.duration_seconds} 秒。`;
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.preload = 'none';
+          audio.volume = 0.35;
+          audio.setAttribute('aria-label', asset.label);
+          for (const file of asset.files) {
+            const source = document.createElement('source');
+            source.src = `./${file.path}`;
+            source.type = file.path.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg';
+            audio.append(source);
+          }
+          audio.addEventListener('play', () => {
+            for (const other of players) if (other !== audio) other.pause();
+          });
+          audio.addEventListener('error', () => { status.textContent = `${asset.label} 无法播放，请尝试 MP3 下载链接。`; });
+          if (asset.group === 'BGM') loop.addEventListener('change', () => { audio.loop = loop.checked; });
+          players.push(audio);
+          const credits = document.createElement('small');
+          const pack = manifest.packs[asset.pack];
+          const author = document.createElement('a');
+          author.href = pack.source_page;
+          author.textContent = `${pack.author} · CC0`;
+          credits.append(author, ` · ${asset.id} · `);
+          for (const file of asset.files) {
+            const link = document.createElement('a');
+            link.href = `./${file.path}`;
+            link.download = '';
+            link.textContent = file.path.endsWith('.ogg') ? 'OGG ' : 'MP3';
+            credits.append(link);
+          }
+          article.append(title, note, audio, credits);
+          catalog.append(article);
+        }
+      }
+      status.textContent = `已加载 ${manifest.assets.length} 项素材。`;
+    } catch {
+      status.textContent = '无法加载清单。请通过 make web-dev 启动后访问 /audio/index.html，不要直接打开本地 HTML。';
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) for (const audio of players) audio.pause();
+    });
+  </script>
+</html>
