@@ -170,6 +170,7 @@ export const errors: Record<string, string> = {
   INVALID_STATE: '当前状态不允许此操作',
   ILLEGAL_ACTION: '操作已失效，请根据最新牌桌选择',
   STALE_WINDOW: '操作窗口已结束',
+  STALE_SWAP: '座位或换位申请已变化，请重新选择',
   STALE_SESSION: '场次已变化',
   STALE_TICKET: '匹配票据已失效',
   STALE_RESERVATION: '匹配预留已失效',

@@ -252,7 +252,7 @@ export class SoundPlayer {
       return;
     }
     if (!this.music) {
-      this.music = new Audio('/audio/bgm/bgm-calm.mp3');
+      this.music = new Audio('/audio/bgm/bgm-shop-theme.mp3');
       this.music.loop = true;
       this.music.onerror = () => this.report('背景音乐加载失败，可点击“重试声音”。');
     }

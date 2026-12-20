@@ -32,6 +32,7 @@ export interface RoomPreview {
   joinable: boolean;
 }
 export interface Room {
+  seat_swap?: { id: string; from: string; to: string };
   binding?: {
     descriptor: { engine_id: string };
     rules: { normalized_config: { hands?: number; payment_cap?: number } };
@@ -171,6 +172,9 @@ export interface Snapshot {
   reservation?: { id: string; deadline: string; users: string[] };
 }
 export interface Command {
+  target_seat?: string;
+  target_user?: string;
+  swap_id?: string;
   join_code?: string;
   protocol_version: 'v1.0.0';
   request_id: string;

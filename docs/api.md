@@ -43,19 +43,22 @@ HTTP 200 的命令响应可能是业务失败：`{"request_id":"…","code":"OK"
 | room.create | engine_id、config，可选 verification_policy、bot_count | Room；riichi 使用 config={}，leping 使用 hands／payment_cap；策略 participants（默认）/public/never |
 | room.bots | room_id、bot_count（0～3，机器人总数） | Room；仅房主在等待阶段调整，不能挤走真人 |
 | room.join | room_id、join_code | Room；等待中的好友房 |
-| room.ready | room_id | Room；将本人设为已准备，无取消准备接口 |
-| room.start | room_id | Room；房主、四人且全员准备；开场可能短暂 preparing |
+| room.seat | room_id、target_seat、target_user（空座传空字符串） | Room；等待阶段换位或创建换位申请 |
+| room.swap.accept | room_id、swap_id | Room；仅被申请人同意 |
+| room.swap.cancel | room_id、swap_id | Room；申请人撤回或被申请人拒绝 |
+| room.ready | room_id | Room；将本人设为已准备，匹配房最后一人准备时自动开场 |
+| room.start | room_id | Room；好友房房主、四人且全员准备；开场可能短暂 preparing |
 | room.leave | room_id | `{"left":true}`；仅等待阶段 |
 | room.dissolve | room_id、session_id | Room；投同意票 |
 | match.join | engine_id、config | Ticket；规则与冻结绑定精确匹配，策略只允许 participants |
 | match.cancel | ticket_id | `{"cancelled":true}` |
-| match.confirm | ticket_id、reservation_id | 未全员确认返回 Ticket，最后一人确认返回 Room；随后统一用快照判断状态 |
+| match.confirm | ticket_id、reservation_id | 未全员确认返回 Ticket，最后一人确认返回等待阶段 Room；随后统一用快照判断状态 |
 | game.continue | room_id、session_id、continuation_id | 确认当前结算，所有真人确认或截止后推进；机器人不计入 |
 | game.action | room_id、session_id、decision_id、action_id，可选 parameters | `{"session_id":"…"}`；仅当前本人的合法动作 |
 
 机器人练习可在 room.create 提供 bot_count=1～3，机器人自动准备，其他席位可由真人加入；具体策略、权限、恢复与解散见[训练说明](training.md)。日麻与乐平均已提供策略；未注册策略的玩法添加机器人返回 BOT_UNSUPPORTED。`bot/` 用户身份保留给服务端，开发登录不接受该前缀。
 
-好友房：创建 → 其他三人加入 → 四人分别 ready → 房主 start。匹配：join → Snapshot 出现 reservation → 15 秒内分别 confirm → 自动开场；预留超时后已确认者保留排队时间，未确认者退出。不要把旧 ticket/reservation ID 用到下一次匹配。开始后断线不发 leave；服务按默认动作托管。解散多数票及离线关闭详见[解散协议](dissolution.md)。
+好友房：创建 → 其他三人加入 → 四人分别 ready → 房主 start。匹配：join → Snapshot 出现 reservation → 15 秒内分别 confirm → 等待房间（可换位）→ 全员 ready 后自动开场；预留超时后已确认者保留排队时间，未确认者退出。不要把旧 ticket/reservation ID 用到下一次匹配。开始后断线不发 leave；服务按默认动作托管。解散多数票及离线关闭详见[解散协议](dissolution.md)。
 
 ```json
 {"protocol_version":"v1.0.0","request_id":"create-1","type":"room.create","engine_id":"riichi","config":{}}
@@ -65,11 +68,17 @@ HTTP 200 的命令响应可能是业务失败：`{"request_id":"…","code":"OK"
 {"protocol_version":"v1.0.0","request_id":"action-1","type":"game.action","room_id":"ROOM","session_id":"SESSION","decision_id":"DECISION","action_id":"ACTION","parameters":{}}
 ```
 
-常见错误处理：STALE_WINDOW、STALE_SESSION、STALE_TICKET、STALE_RESERVATION、STALE_CONTINUATION、INVALID_STATE、DEADLINE_EXCEEDED 时刷新快照；ILLEGAL_ACTION 时丢弃旧动作选项并刷新；ROOM_FULL、ALREADY_OCCUPIED、ROOM_NOT_FOUND、ROOM_CODE_UNAVAILABLE、FORBIDDEN 显示业务提示；VERSION_UNSUPPORTED 检查协议／引擎版本；SERVICE_UNAVAILABLE 保留原请求重试；CORRUPT_STATE、ENGINE_INVARIANT_BROKEN 停止自动操作并提示服务异常。实际 game.action 的场次不匹配当前实现也可能返回 INVALID_STATE。
+常见错误处理：STALE_WINDOW、STALE_SESSION、STALE_TICKET、STALE_RESERVATION、STALE_SWAP、STALE_CONTINUATION、INVALID_STATE、DEADLINE_EXCEEDED 时刷新快照；ILLEGAL_ACTION 时丢弃旧动作选项并刷新；ROOM_FULL、ALREADY_OCCUPIED、ROOM_NOT_FOUND、ROOM_CODE_UNAVAILABLE、FORBIDDEN 显示业务提示；VERSION_UNSUPPORTED 检查协议／引擎版本；SERVICE_UNAVAILABLE 保留原请求重试；CORRUPT_STATE、ENGINE_INVARIANT_BROKEN 停止自动操作并提示服务异常。实际 game.action 的场次不匹配当前实现也可能返回 INVALID_STATE。
+
+## 等待阶段换位
+
+仅房间 status=waiting 时允许换位，包括首次开局前以及完整场次（日麻半庄、乐平 16／24 局）结束并完成结算确认后返回好友房的准备阶段。场次运行中、发牌准备及任一局的结算继续阶段返回 INVALID_STATE。
+
+`target_seat` 为目标席位字符串，`target_user` 必须与该席位当前成员身份一致，空座传 `""`；占位变化返回 STALE_SWAP；目标为本人席位、席位格式或范围无效、缺少 target_user 时返回 INVALID_PARAMETERS。存在空位时可直接移动至空位或与目标成员交换，满座时与真人交换必须先申请并由对方同意，机器人自动同意。每个房间同时保留一项申请，Room.seat_swap 可选，结构为 `{id,from,to}`，from/to 为用户身份。申请期间暂停准备、开场和其他换位；申请人可撤回，被申请人可拒绝或同意。成员加入、离开或机器人数量变化清除申请，旧 swap_id 返回 STALE_SWAP，其他成员操作申请返回 FORBIDDEN。换位成功后涉及的真人重新准备，机器人保持准备；房主身份不随座位变化。匹配房等待期间任一成员离开即关闭房间并释放所有资格。
 
 ## 房间短号与加入确认
 
-room_id（Room.id）和 session_id 由后端独立生成 UUIDv7，分别标识房间和一次完整场次。Room.kind 为 friend/match。好友房 join_code 是默认六位、支持五至八位且保留前导零的数字字符串；同一房间连续半庄保持短号。匹配房无 join_code，不能通过 room.join 加入。
+room_id（Room.id）和 session_id 由后端独立生成 UUIDv7，分别标识房间和一次完整场次。Room.kind 为 friend/match。好友房 join_code 是默认六位、支持五至八位且保留前导零的数字字符串；同一好友房连续场次保持短号。匹配房无 join_code，不能通过 room.join 加入。
 
 认证 `POST /v1/rooms/resolve`，正文 `{"join_code":"028461"}`，返回 `{room_id,join_code,host,count,capacity,status,joinable}`。该接口只预览，不占座；字段不包含牌局、绑定或完整成员。格式错误为 400/INVALID_PARAMETERS，不存在或冷却中为 400/ROOM_NOT_FOUND；未认证为 401。沿用当前 HTTP 限流。
 
@@ -111,7 +120,7 @@ result 包含 hand_id、reason、winners、source?、tile?、scores?、transfers
 
 ## Snapshot、Room、Ticket 与 View
 
-Snapshot：`{rooms:Room[]|null,ticket?:Ticket,reservation?:Reservation,views?:View[]}`，只含本人所属房间。Room：`{id,host,kind,join_code?,binding,members:[{user,seat,ready,name?,bot?}],status,session_id?,verification_policy,presence_since,dissolution?,votes?}`。status 为 waiting/running/closed；Room.continuation 可选，结构为 `{id,deadline,confirmed:{用户ID:true}}`，表示等待真人确认的结算屏障。单局结束等待确认后才推进下一局；整场结束时仍保留 running 房间及 ended View，直到确认／截止后好友房回 waiting，匹配房关闭并释放成员。
+Snapshot：`{rooms:Room[]|null,ticket?:Ticket,reservation?:Reservation,views?:View[]}`，只含本人所属房间。Room：`{id,host,kind,join_code?,binding,members:[{user,seat,ready,name?,bot?}],status,session_id?,verification_policy,presence_since,dissolution?,votes?,seat_swap?,continuation?}`。status 为 waiting/running/closed；Room.continuation 可选，结构为 `{id,deadline,confirmed:{用户ID:true}}`，表示等待真人确认的结算屏障。单局结束等待确认后才推进下一局；整场结束时仍保留 running 房间及 ended View，直到确认／截止后好友房回 waiting，匹配房关闭并释放成员。
 
 binding：`{descriptor,rules}`。descriptor 包含 engine_id、engine_version、implementation_id、artifact_digest、api_version、state_version、event_version、view_version、min_seats、max_seats、config_schema?、deal_protocol；rules 包含 ruleset_id、ruleset_version、normalized_config、config_hash、match_key、seat_count、initialization_schema?。客户端不构造绑定，由创建／匹配后的 Room/Ticket 保存和展示。
 
@@ -139,9 +148,9 @@ private 为 `{hand:[TileID…],drawn:number,tenpai:boolean,waits:base64|null,dis
 
 实体 TileID 为 0–135 的整数，牌种 `Math.floor(id/4)`；0–8 为万、9–17 为筒、18–26 为索，27–33 为东南西北白发中；每种四张。当前赤五实体为 16（万）、52（筒）、88（索），编码约定见[牌例与实体编码](tiles.md)，不要把相同牌种的不同实体合并提交。对外 JSON 的手牌是数字数组。
 
-`actions` 为 `[{action_id,action_type,parameters?}]`，action_type 使用 riichi.* 命名空间。按服务端选项绘制弃牌、立直、自摸、荣和、吃碰杠、过及九种九牌按钮，不在客户端重新裁决。parameters 的可选字段为 `tiles`（实体 ID 数组）与 `meld_index`（原副露索引，用于加杠）；客户端可用这些字段呈现牌选项。提交时 parameters 可省略、{} 或原样回传当前选项；action_id 已绑定实体牌选择，不得改牌。没有 actions 时禁用操作，不能根据 public.turn 推断自己可行动。结算通过 `game.continue` 确认 Room.continuation.id；所有真人确认后继续，30 秒截止自动解除，机器人不占确认名额。已保存的旧截止时间不重置。终局确认仅释放房间，不再次结算或调用引擎。
+`actions` 为 `[{action_id,action_type,parameters?}]`，action_type 使用 riichi.* 命名空间。按服务端选项绘制弃牌、立直、自摸、荣和、吃碰杠、过及九种九牌按钮，不在客户端重新裁决。parameters 的可选字段为 `tiles`（实体 ID 数组）与 `meld_index`（原副露索引，用于加杠）；客户端可用这些字段呈现牌选项。提交时 parameters 可省略、{} 或原样回传当前选项；action_id 已绑定实体牌选择，不得改牌。没有 actions 时禁用操作，不能根据 public.turn 推断自己可行动。结算及场次结束后的操作见[结算确认](#结算确认)。
 
-## 战绩、回放与验证
+## 对局记录、回放与验证
 
 Record 为 `{id,status,binding,steps,result?,verification_policy?,commitments?,review_available}`。列表按 ID 排序，不代表时间排序。逐步请求 replay，步数代表已提交引擎转移，可能是响应收集或自动推进，不等同一张弃牌。单步 replay 接口仅本人视角；分页 review 支持下述明牌模式，两者均不能用动作按钮发实时命令；结果详细结构见[结算说明](settlement.md)。
 
@@ -189,17 +198,17 @@ function sendAction(view, option, room) {
 {"protocol_version":"v1.0.0","request_id":"continue-1","type":"game.continue","room_id":"ROOM","session_id":"SESSION","continuation_id":"CONTINUATION"}
 ```
 
-continuation_id 必须来自最新 Room.continuation；不允许填入 hand_id 或 decision_id，也不允许在其他命令携带此字段。首次确认写入房间和幂等结果，不改变引擎 revision、结算和账目；最后一位真人确认才提交一次内部 continue。确认丢失使用相同请求重试，重复点击不重复记分。旧场次、旧屏障、非成员及已截止请求分别按目标校验拒绝。确认名单和原截止时间持久化，重连／重启不延长。
+continuation_id 必须来自最新 Room.continuation；不允许填入 hand_id 或 decision_id，也不允许在其他命令携带此字段。首次确认写入房间和幂等结果，不改变引擎 revision、结算和账目；最后一位真人确认才提交一次内部 continue。确认丢失使用相同请求重试，重复点击不重复记分。旧场次、旧屏障、非成员及已截止请求分别按目标校验拒绝。确认名单和原截止时间持久化，重连／重启不延长。等待期限为宿主 settlement 时限，机器人不占确认名额。终局确认或截止只完成房间状态转换，好友房清空当前场次 ID、保留成员并返回准备阶段，匹配房关闭并释放成员资格；均不再次结算或调用引擎。
 
 ## 提牌待牌提示
 
-日麻与乐平的 private.discard_waits 为对象：键为手牌弃牌实体 ID 字符串，值为弃牌后结构待牌的 uint8 类型集合（0～33），线上 JSON 编码为 Base64 字符串，例如 {"108":"HA==","115":"Gw=="} 表示弃 108 后待 28、弃 115 后待 27。客户端投影后才是数字数组，没有待牌的键省略。仅本人当前十四张出牌回合有值；公开观察不包含私有字段。客户端在本人提起合法可弃手牌时显示对应待牌及基于可见实体计算的未见张数；无对应键时不显示，不改变牌桌高度。计数对实体去重，选中牌仍算已知，隐藏暗手／暗杠与未公开里指示不参与，赤五和普通五合计四张。只有 actions 中出现合法自摸／荣和时点亮和牌操作，不通过 discard_waits 推断本次能和牌。此字段不承诺牌山仍有该牌、日麻已有起和役或当前允许荣和，也不绕过乐平过圈／漏和限制，实际和牌以 actions 为准。
+日麻与乐平的 private.discard_waits 为对象：键为手牌弃牌实体 ID 字符串，值为弃牌后结构待牌的 uint8 类型集合（0～33），线上 JSON 编码为 Base64 字符串，例如 {"108":"HA==","115":"Gw=="} 表示弃 108 后待 28、弃 115 后待 27。客户端投影后才是数字数组，没有待牌的键省略。仅本人当前十四张出牌回合有值；公开观察不包含私有字段。客户端在本人提起合法可弃手牌时显示对应待牌及基于可见实体计算的未见张数；无对应键时不显示，不改变牌桌高度。计数对实体去重，选中牌仍算已知，隐藏暗手／暗杠与未公开里指示不参与，赤五和普通五合计四张。只有 actions 中出现合法和牌动作时点亮和牌操作，不通过 discard_waits 推断本次能和牌。此字段不承诺牌墙仍有该牌、日麻已有起和役或当前允许荣和，也不绕过乐平过圈／漏和限制，实际和牌以 actions 为准。
 
 ## 分页明牌回放
 
 GET /v1/review/{session}/hands 返回 `{session_id,binding,members,review_available,hands}`。每局包含 `{hand_id,number,progress,status,start_step,end_step,steps,changes,result?}`；number 从 1 开始，progress 为引擎原始风局／庄家／本场信息。边界来自 hand_started／hand_ended 生命周期，start_step、end_step 为整场历史下标（从零开始、两端包含），中间继续确认和下一局准备不归入已结束单局；连庄以不同 hand_id 区分。未结算局按场次标为 in_progress／paused／interrupted，不伪造结算；changes 汇总该局全部账本转账（包括局内立直供托），账号可能含供托池。目录仅限参赛者，包含公开摘要，不包含暗手或随机材料。
 
-GET /v1/review/{session}?hand_id=…&mode=all|self&from=0&limit=32，hand_id 必填，mode 默认 all，from 为所选单局内从零开始的转移下标，limit 为 1～64（默认 32）。仅该场次参赛用户可访问。all 要求原场次为 ended 或 cancelled；正常结束和解散后的原参与者均可查看四家手牌，与 verification_policy 无关。进行中、准备和暂停不开放明牌（合法分页请求返回 REPLAY_NOT_AVAILABLE），不将小局结算当作整场结束。非参赛者始终无权访问，公开分享未实现；随机材料的下载仍按独立验证策略控制。self 始终只返回请求者本人视图，保留现有单步 replay 的访问边界。
+GET /v1/review/{session}?hand_id=…&mode=all|self&from=0&limit=32，hand_id 必填，mode 默认 all，from 为所选单局内从零开始的转移下标，limit 为 1～64（默认 32）。仅该场次参赛用户可访问。all 要求原场次为 ended 或 cancelled；正常结束和解散后的原参与者均可查看四家手牌，与 verification_policy 无关。进行中、准备和暂停不开放明牌（合法分页请求返回 REPLAY_NOT_AVAILABLE），不将单局结算当作整场结束。非参赛者始终无权访问，公开分享未实现；随机材料的下载仍按独立验证策略控制。self 始终只返回请求者本人视图，保留现有单步 replay 的访问边界。
 
 响应为 `{session_id,hand_id,start_step,session_steps,steps,from,mode,binding,members,frames:[{step,session_step,revision,views:[{seat,observation}]}]}`。steps／from／step 均为单局内下标或长度；session_steps 为整场长度，session_step = start_step + step，revision = session_step + 1。分页在该局末帧截断，不跨入下一局。客户端 x/y 计数从 1 开始显示，提交查询前减 1；接口的 from、step 和 session_step 仍从 0 开始。`/v1/replay/{session}/{step}` 本人单帧接口仍使用整场下标。members 为原场次的席位／昵称／机器人标记；all 每步含各席位自己的观察，self 仅含本人一席。observation 沿用原绑定 view version，内层待牌编码同原接口，actions 清空；不返回内部状态、规则事件原文、种子、盐或计时器。客户端将授权后的各席位 hand／drawn／本人副露合并为四家明牌，也可仅显示指定玩家当时的观察。
 

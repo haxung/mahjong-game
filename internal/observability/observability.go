@@ -83,7 +83,7 @@ func (o *Observer) Handler(next http.Handler) http.Handler {
 }
 func (o *Observer) Command(ctx context.Context, kind, code string) {
 	switch kind {
-	case "room.create", "room.bots", "room.join", "room.leave", "room.ready", "room.start", "room.dissolve", "match.join", "match.cancel", "match.confirm", "game.action", "game.continue":
+	case "room.create", "room.bots", "room.seat", "room.swap.accept", "room.swap.cancel", "room.join", "room.leave", "room.ready", "room.start", "room.dissolve", "match.join", "match.cancel", "match.confirm", "game.action", "game.continue":
 	default:
 		kind = "unknown"
 	}

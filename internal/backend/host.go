@@ -109,6 +109,7 @@ func addMember(r *Room, user string) {
 	for n := 0; n < r.Binding.Rules.SeatCount; n++ {
 		s := api.SeatID(fmt.Sprint(n))
 		if !used[s] {
+			r.SeatSwap = nil
 			r.Members = append(r.Members, Member{User: user, Seat: s})
 			return
 		}
@@ -242,6 +243,9 @@ func (h *Host) doLocked(ctx context.Context, user string, q Request) Response {
 }
 
 func (h *Host) dispatch(d *Data, user string, q Request, now time.Time) (any, error) {
+	if (q.TargetSeat != "" || q.TargetUser != nil) && q.Type != "room.seat" || q.SwapID != "" && q.Type != "room.swap.accept" && q.Type != "room.swap.cancel" {
+		return nil, fail("INVALID_PARAMETERS")
+	}
 	if q.JoinCode != "" && q.Type != "room.join" {
 		return nil, fail("INVALID_PARAMETERS")
 	}
@@ -351,13 +355,9 @@ func (h *Host) dispatch(d *Data, user string, q Request, now time.Time) (any, er
 		r.VerificationPolicy = "participants"
 		for _, u := range res.Users {
 			addMember(r, u)
-			r.Members[len(r.Members)-1].Ready = true
 			delete(d.Tickets, u)
 		}
 		delete(d.Reservations, res.ID)
-		if err := h.start(d, r, now); err != nil {
-			return nil, err
-		}
 		return r, nil
 	}
 	r := d.Rooms[q.RoomID]
@@ -369,6 +369,8 @@ func (h *Host) dispatch(d *Data, user string, q Request, now time.Time) (any, er
 		return nil, e
 	}
 	switch q.Type {
+	case "room.seat", "room.swap.accept", "room.swap.cancel":
+		return changeSeat(r, i, q)
 	case "room.bots":
 		if q.BotCount == nil {
 			return nil, fail("INVALID_PARAMETERS")
@@ -381,6 +383,11 @@ func (h *Host) dispatch(d *Data, user string, q Request, now time.Time) (any, er
 		if r.Status != "waiting" {
 			return nil, fail("INVALID_STATE")
 		}
+		if r.Kind == RoomMatch {
+			delete(d.Rooms, r.ID)
+			return map[string]bool{"left": true}, nil
+		}
+		r.SeatSwap = nil
 		r.Members = append(r.Members[:i], r.Members[i+1:]...)
 		delete(r.Votes, user)
 		if humanCount(r.Members) == 0 {
@@ -398,10 +405,24 @@ func (h *Host) dispatch(d *Data, user string, q Request, now time.Time) (any, er
 		if r.Status != "waiting" {
 			return nil, fail("INVALID_STATE")
 		}
+		if r.SeatSwap != nil {
+			return nil, fail("INVALID_STATE")
+		}
 		r.Members[i].Ready = true
+		if r.Kind == RoomMatch {
+			allReady := len(r.Members) == r.Binding.Rules.SeatCount
+			for _, m := range r.Members {
+				allReady = allReady && m.Ready
+			}
+			if allReady {
+				if err := h.start(d, r, now); err != nil {
+					return nil, err
+				}
+			}
+		}
 		return r, nil
 	case "room.start":
-		if r.Host != user || r.Status != "waiting" {
+		if r.Host != user || r.Status != "waiting" || r.Kind == RoomMatch {
 			return nil, fail("INVALID_STATE")
 		}
 		if err := h.start(d, r, now); err != nil {

@@ -274,7 +274,7 @@ func (w *writer) room(item storage.Change[storage.Room]) error {
 	if err != nil {
 		return err
 	}
-	control := storage.Room{Continuation: room.Continuation, PresenceSince: room.PresenceSince, Dissolution: room.Dissolution, Votes: room.Votes}
+	control := storage.Room{SeatSwap: room.SeatSwap, Continuation: room.Continuation, PresenceSince: room.PresenceSince, Dissolution: room.Dissolution, Votes: room.Votes}
 	encoded, err := jsonText(control)
 	if err != nil {
 		return err

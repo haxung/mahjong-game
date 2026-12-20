@@ -231,7 +231,14 @@ func TestMatchConfirmationAndExpiry(t *testing.T) {
 	}
 	join("carol")
 	mustOK(t, command(h, "alice", "match.confirm", ""))
-	mustOK(t, command(h, "carol", "match.confirm", ""))
+	result := command(h, "carol", "match.confirm", "")
+	mustOK(t, result)
+	var room Room
+	if err := json.Unmarshal(result.Data, &room); err != nil {
+		t.Fatal(err)
+	}
+	mustOK(t, command(h, "alice", "room.ready", room.ID))
+	mustOK(t, command(h, "carol", "room.ready", room.ID))
 	_, d, _ = h.load(ctx)
 	if len(d.Tickets) != 0 || len(d.Sessions) != 1 {
 		t.Fatal("match not assigned")

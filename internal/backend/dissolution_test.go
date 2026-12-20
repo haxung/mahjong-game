@@ -285,6 +285,13 @@ func TestMatchedRoomDissolution(t *testing.T) {
 	if r.Kind != RoomMatch {
 		t.Fatal("expected matching room")
 	}
+	mustOK(t, command(h, "alice", "room.ready", r.ID))
+	mustOK(t, command(h, "bob", "room.ready", r.ID))
+	snap, err = h.Snapshot(ctx, "alice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r = snap.Rooms[0]
 	mustOK(t, vote(h, "alice", r.ID, r.SessionID))
 	dissolutionState(t, h, r.ID, r.SessionID, false)
 	mustOK(t, vote(h, "bob", r.ID, r.SessionID))

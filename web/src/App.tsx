@@ -10,6 +10,7 @@ import { Table } from './Table';
 import { ReplayDialog } from './ReplayDialog';
 import { SettlementDialog } from './SettlementDialog';
 import { DissolutionDialog } from './DissolutionDialog';
+import { RulesHelp } from './RulesHelp';
 import { usePlayViewport } from './usePlayViewport';
 import { useGameAudio } from './useGameAudio';
 
@@ -64,6 +65,23 @@ export function App() {
       setPaymentCap(String(binding.rules.normalized_config.payment_cap ?? 40));
     } else if (binding?.descriptor.engine_id === 'riichi') setEngine('riichi');
   }, [state.snapshot?.ticket?.binding]);
+  const guideBinding =
+    room && room.status !== 'closed' ? room.binding : state.snapshot?.ticket?.binding;
+  const guideEngine =
+    (room && room.status !== 'closed'
+      ? activeEngine
+      : (guideBinding?.descriptor.engine_id ?? engine)) === 'leping'
+      ? 'leping'
+      : 'riichi';
+  const guideConfig = guideBinding?.rules.normalized_config;
+  const rulesHelp = (
+    <RulesHelp
+      engine={guideEngine}
+      hands={guideConfig?.hands ?? hands}
+      paymentCap={guideConfig?.payment_cap ?? Number(paymentCap)}
+      playing={playing}
+    />
+  );
   const username = state.login?.user ?? '';
   const own = room?.members.find((m) => m.user === username);
   const enabled = state.connection === 'ready' && !state.pending;
@@ -105,6 +123,7 @@ export function App() {
                 ? `乐平麻将 · ${table?.leping?.limit ?? frozen?.hands ?? hands}局`
                 : '四人日麻 · 东南半庄'}
             </span>
+            {rulesHelp}
             {state.login && (
               <>
                 <span className={`connection ${state.connection}`}>
@@ -321,7 +340,9 @@ export function App() {
                 <section className="panel">
                   <span className="card-number">04 / 随机匹配</span>
                   <h2>{state.snapshot?.ticket ? '寻找同桌牌友…' : '随机匹配'}</h2>
-                  <p className="muted">相同玩法与配置，四人确认后自动开场。</p>
+                  <p className="muted">
+                    相同玩法与配置，四人确认入场后可换位，全员准备后自动开场。
+                  </p>
                   {state.snapshot?.ticket ? (
                     <>
                       <button
@@ -413,6 +434,7 @@ export function App() {
                   {playing && (
                     <>
                       {audio.controls}
+                      {rulesHelp}
                       <span className={`connection ${state.connection}`}>
                         <i />
                         {state.connection === 'ready' ? '已同步' : '重连中'}
@@ -458,7 +480,7 @@ export function App() {
                             {member?.bot ? '机' : (member?.user.slice(0, 1) ?? '＋')}
                           </span>
                           <h3>
-                            {member ? memberName(member) : '虚位以待'}
+                            座位 {index + 1} · {member ? memberName(member) : '虚位以待'}
                             {member?.user === username ? ' · 你' : ''}
                           </h3>
                           <span className="muted">
@@ -466,10 +488,58 @@ export function App() {
                               ? `${member.user === room.host ? '房主 · ' : ''}${member.ready ? '已准备' : '等待准备'}`
                               : '邀请好友加入'}
                           </span>
+                          {member?.user !== username && (
+                            <button
+                              disabled={!enabled || !!room.seat_swap}
+                              onClick={() =>
+                                void client.command('room.seat', {
+                                  room_id: room.id,
+                                  target_seat: String(index),
+                                  target_user: member?.user ?? '',
+                                })
+                              }
+                            >
+                              {member && !member.bot && room.members.length === 4
+                                ? '申请换位'
+                                : '切换到此座'}
+                            </button>
+                          )}
                         </div>
                       );
                     })}
                   </div>
+                  {room.seat_swap && (
+                    <div className="notice" role="status">
+                      {room.members.find((m) => m.user === room.seat_swap?.from)?.user} 请求与{' '}
+                      {room.members.find((m) => m.user === room.seat_swap?.to)?.user} 换位。
+                      {room.seat_swap.to === username && (
+                        <button
+                          disabled={!enabled}
+                          onClick={() =>
+                            void client.command('room.swap.accept', {
+                              room_id: room.id,
+                              swap_id: room.seat_swap!.id,
+                            })
+                          }
+                        >
+                          同意换位
+                        </button>
+                      )}
+                      {[room.seat_swap.from, room.seat_swap.to].includes(username) && (
+                        <button
+                          disabled={!enabled}
+                          onClick={() =>
+                            void client.command('room.swap.cancel', {
+                              room_id: room.id,
+                              swap_id: room.seat_swap!.id,
+                            })
+                          }
+                        >
+                          {room.seat_swap.from === username ? '撤回申请' : '拒绝换位'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <div className="waiting-actions">
                     {room.host === username && room.kind === 'friend' && (
                       <label>
@@ -494,15 +564,16 @@ export function App() {
                     )}
                     <button
                       className="accent"
-                      disabled={!enabled || own?.ready}
+                      disabled={!enabled || own?.ready || !!room.seat_swap}
                       onClick={() => void client.command('room.ready', { room_id: room.id })}
                     >
                       {own?.ready ? '已准备' : '准备'}
                     </button>
-                    {room.host === username && (
+                    {room.host === username && room.kind === 'friend' && (
                       <button
                         disabled={
                           !enabled ||
+                          !!room.seat_swap ||
                           room.members.length !== 4 ||
                           !room.members.every((m) => m.ready)
                         }
@@ -512,9 +583,11 @@ export function App() {
                       </button>
                     )}
                     <p className="muted">
-                      {activeEngine === 'leping'
-                        ? `乐平 ${frozen?.hands ?? 16} 局 · 每笔支付封顶 ${frozen?.payment_cap ?? 40} 分。真人准备后由房主开始，机器人自动准备。`
-                        : '机器人自动准备，四席齐备后由房主开始。机器人不参与解散投票。'}
+                      {room.kind === 'match'
+                        ? '全员准备后自动开场，任一玩家离开将关闭匹配房。'
+                        : activeEngine === 'leping'
+                          ? `乐平 ${frozen?.hands ?? 16} 局 · 每笔支付封顶 ${frozen?.payment_cap ?? 40} 分。真人准备后由房主开始，机器人自动准备。`
+                          : '机器人自动准备，四席齐备后由房主开始。机器人不参与解散投票。'}
                     </p>
                   </div>
                 </section>

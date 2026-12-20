@@ -502,7 +502,7 @@ test('乐平匹配使用配置、不分配短号并支持重新加载', async ({
     await expect(pages[0].getByRole('button', { name: '取消匹配', exact: true })).toBeVisible();
     await pages[0].reload();
     await expect(pages[0].getByRole('button', { name: '取消匹配', exact: true })).toBeVisible();
-    await expect(pages[0].getByLabel('玩法', { exact: true })).toHaveValue('leping');
+    await expect(pages[0].getByLabel('玩法', { exact: true })).toContainText('乐平麻将');
     await expect(pages[0].getByLabel('乐平支付封顶')).toHaveValue('5');
     await Promise.all(
       pages
@@ -512,11 +512,28 @@ test('乐平匹配使用配置、不分配短号并支持重新加载', async ({
     await Promise.all(
       pages.map((page) => page.getByRole('button', { name: '确认入场', exact: true }).click()),
     );
+    const firstUser = `leping-match-${suffix}-0`;
+    const secondUser = `leping-match-${suffix}-1`;
+    const seatFor = (page: Page, user: string) =>
+      page.locator('.seat-card').filter({ hasText: user });
+    const firstSeat = await seatFor(pages[0], firstUser).locator('h3').innerText();
+    const secondSeat = await seatFor(pages[0], secondUser).locator('h3').innerText();
+    await seatFor(pages[0], secondUser).getByRole('button', { name: '申请换位' }).click();
+    await pages[1].getByRole('button', { name: '拒绝换位' }).click();
+    await expect(seatFor(pages[0], firstUser).locator('h3')).toHaveText(firstSeat);
+    await seatFor(pages[0], secondUser).getByRole('button', { name: '申请换位' }).click();
+    await pages[1].getByRole('button', { name: '同意换位' }).click();
+    await expect(seatFor(pages[0], firstUser).locator('h3')).toHaveText(
+      `${secondSeat.split(' · ')[0]} · ${firstUser} · 你`,
+    );
+    await Promise.all(
+      pages.map((page) => page.getByRole('button', { name: '准备', exact: true }).click()),
+    );
     await Promise.all(pages.map((page) => expect(page.getByLabel('四人麻将牌桌')).toBeVisible()));
     await expect(pages[0].getByTestId('room-code')).toHaveCount(0);
     await expect(pages[0].getByText('逐笔封顶 5 分', { exact: true })).toBeVisible();
+    await pages[0].getByRole('button', { name: '投票解散', exact: true }).click();
     for (const page of pages.slice(0, 3)) {
-      await page.getByRole('button', { name: '投票解散', exact: true }).click();
       await page.getByRole('button', { name: '确认投同意票', exact: true }).click();
     }
     await Promise.all(
@@ -538,7 +555,13 @@ test('乐平练习房调整机器人并由唯一真人解散', async ({ page }) 
   for (const count of [1, 0, 2, 3]) {
     await chooseOption(selector, String(count));
     await expect(page.locator('.seat-card.occupied')).toHaveCount(count + 1);
+    if (count === 1) {
+      await page.locator('.seat-card').nth(3).getByRole('button', { name: '切换到此座' }).click();
+      await expect(page.locator('.seat-card').nth(3).locator('h3')).toContainText(' · 你');
+    }
   }
+  await page.locator('.seat-card').nth(0).getByRole('button', { name: '切换到此座' }).click();
+  await expect(page.locator('.seat-card').nth(0).locator('h3')).toContainText(' · 你');
   await page.getByRole('button', { name: '准备', exact: true }).click();
   await page.getByRole('button', { name: '开始本场', exact: true }).click();
   await expect(page.getByLabel('四人麻将牌桌')).toBeVisible();

@@ -43,16 +43,16 @@
       "archive_sha256": "be324b6cf26e35c95c2a344569a2470512819d0246cc81328bef3499de3682e5",
       "license_file": "licenses/jingles.txt"
     },
-    "heavenly": {
-      "author": "isaiah658",
-      "source_page": "https://opengameart.org/content/heavenly-loop",
+    "shop-theme": {
+      "author": "Cleyton Kauffman",
+      "source_page": "https://opengameart.org/content/shop-theme",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved_on": "2026-11-08",
-      "source_page_sha256": "37ce7633a87f80c783ae2f6fe11a4923399fd4e697eee5b80f9e5d0dffd13500",
+      "retrieved_on": "2026-11-20",
+      "source_page_sha256": "847473f698a3746e32a10eddb90d0c491823db5c39f66a8c9c660364d20cd9a9",
       "license_evidence": "Author page license field: CC0; links to Creative Commons publicdomain/zero/1.0/.",
-      "download_url": "https://opengameart.org/sites/default/files/Heavenly%20Loop_0.ogg",
-      "original_sha256": "a842e9e054019132cacc8fd352e7b31c000ebb51e0b227a2511e1bccb4eb166e"
+      "download_url": "https://opengameart.org/sites/default/files/shop_theme.zip",
+      "archive_sha256": "127e5556a7ef9d944e5a44b012ffc6f833fa673c4c2091b71909159b9965c836"
     },
     "generated-calls": {
       "author": "Mahjong project",
@@ -64,29 +64,31 @@
   },
   "assets": [
     {
-      "id": "bgm-calm",
+      "id": "bgm-shop-theme",
       "group": "BGM",
-      "label": "Heavenly Loop：舒缓氛围",
-      "note": "作者标为无缝循环，实际游戏衔接待试听验收。",
-      "pack": "heavenly",
-      "original_member": "Heavenly Loop_0.ogg",
-      "duration_seconds": 33.652,
+      "label": "Shop Theme：轻快 Bossa Nova",
+      "note": "普通版。作者标注可循环，游戏内接缝待试听验收。",
+      "pack": "shop-theme",
+      "original_member": "shop_theme/Buy Something!.ogg",
+      "duration_seconds": 88.0,
       "original_audio": {
         "codec_name": "vorbis",
         "sample_rate": "44100",
         "channels": 2
       },
-      "processing": "OGG copied byte-for-byte; MP3 encoded with ffmpeg libmp3lame 128k, metadata removed; no trimming, gain adjustment or looping applied.",
+      "processing": "OGG and MP3 copied byte-for-byte from the normal edition.",
       "files": [
         {
-          "path": "bgm/bgm-calm.ogg",
-          "bytes": 1224922,
-          "sha256": "a842e9e054019132cacc8fd352e7b31c000ebb51e0b227a2511e1bccb4eb166e"
+          "path": "bgm/bgm-shop-theme.ogg",
+          "bytes": 3564380,
+          "sha256": "fa023f1d2e3d3194136bb8f877925d5547e5489439b24658698fbbb458de5b21",
+          "original_member": "shop_theme/Buy Something!.ogg"
         },
         {
-          "path": "bgm/bgm-calm.mp3",
-          "bytes": 539628,
-          "sha256": "28c0acb11fc8c3a825583a84d17b803a3369b26b807c83c1a37b3c050b92edaf"
+          "path": "bgm/bgm-shop-theme.mp3",
+          "bytes": 3521457,
+          "sha256": "7d79e311b25c81a1b1baa05e3c86dab661edc2fce498f9903effc0612ca963bb",
+          "original_member": "shop_theme/Buy Something!.mp3"
         }
       ]
     },

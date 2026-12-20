@@ -20,7 +20,13 @@ type Continuation struct {
 	Deadline  time.Time       `json:"deadline"`
 	Confirmed map[string]bool `json:"confirmed"`
 }
+type SeatSwap struct {
+	ID   string `json:"id"`
+	From string `json:"from"`
+	To   string `json:"to"`
+}
 type Room struct {
+	SeatSwap           *SeatSwap       `json:"seat_swap,omitempty"`
 	Continuation       *Continuation   `json:"continuation,omitempty"`
 	PresenceSince      time.Time       `json:"presence_since,omitempty"`
 	Dissolution        *Dissolution    `json:"dissolution,omitempty"`

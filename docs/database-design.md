@@ -69,17 +69,17 @@ erDiagram
 | | `host_user_id`、`kind`、`status` | 房主；friend／match；waiting／running／closed |
 | | `current_session_id` | 当前完整场次，可空；外键到 sessions，提交前宿主检查该场次属于本房间 |
 | | `binding_json`、`verification_policy` | 当前房间规则绑定；participants／public／never 验证材料公开策略 |
-| | `control_json` | 原 continuation、presence_since、dissolution、votes，保留字段名和语义；不重复保存成员或 join_code |
+| | `control_json` | continuation、presence_since、dissolution、votes、seat_swap（[等待换位申请](api.md#等待阶段换位)）；成员及 join_code 分别由关系表读取 |
 | | `created_at`、`updated_at` | 创建及最近一次房间聚合修改时间 |
 | | `continuation_deadline` | 可索引的结算确认截止，与 control_json 中原期限一致；无屏障时为空 |
 | `room_members` | `room_id`、`user_id` | 复合主键；当前房间成员 |
-| | `position`、`seat_id` | 入座顺序及物理席位，各自在房间内唯一；不能用字符串席位排序代替入座顺序 |
+| | `position`、`seat_id` | 房间成员列表位置及物理席位，各自在房间内唯一；换位只改变相关成员的 seat_id 和 ready，不改成员列表顺序 |
 | | `display_name`、`bot_strategy`、`ready` | 创建时显示名、机器人策略 ID、准备状态；真人策略为空 |
 | `user_claims` | `user_id`、`revision` | 用户唯一资格及 CAS 版本；释放后保留空资格行并递增版本，避免删除重建的 ABA |
 | | `room_id`、`ticket_id` | 至多一个非空；分别引用当前房间或匹配票据；均空表示空闲 |
 | `room_codes` | `code`、`revision` | 保留前导零的 5～8 位数字串及 CAS 版本 |
 | | `room_id` | 独占绑定；每个房间最多一个短号；匹配房不能绑定短号，由宿主校验 |
-| | `released_at`、`reusable_at` | 绑定时均空；释放时均非空且后者不早于前者。冷却到期后才可重新绑定 |
+| | `released_at`、`reusable_at` | 绑定时均空；释放时均非空且后者晚于前者。冷却到期后才可重新绑定 |
 | `room_code_pools` | `code_length`、`revision` | 每种号码长度一行，版本化更新 |
 | | `next_index`、`permutation_offset`、`permutation_step` | 原 next／offset／step；宿主校验范围和步长与号码空间互质，先发完新号再复用 |
 
@@ -97,7 +97,7 @@ erDiagram
 | | `reservation_id`、`reservation_position` | 可空的确认预留及其中的位置，二者同时存在；保留原 Reservation.Users 顺序 |
 | | `confirmed` | 是否已确认；无预留时必须为 0 |
 
-预留人数及票据归属必须满足池中绑定，SQL 外键不会验证 `ticket.pool_id == reservation.pool_id`。队列查询、预留／释放／分房均要求校验并递增 `match_pools.revision`，不能只 CAS 选中的票据而忽略并发入队及选择条件。分房事务先转移 claims 再删除票据；预留清理在票据解绑后进行。
+预留人数及票据归属必须满足池中绑定，SQL 外键不会验证 `ticket.pool_id == reservation.pool_id`。队列查询、预留／释放／分房均要求校验并递增 `match_pools.revision`，不能只 CAS 选中的票据而忽略并发入队及选择条件。分房事务先转移 claims 至新建等待房间，再删除票据；预留清理在票据解绑后进行。匹配房全员准备时另行创建场次。
 
 ### 场次元数据与当前状态
 
@@ -111,7 +111,7 @@ erDiagram
 | | `audit_record_digest` | 当前完整审计链摘要；初始无有效审计链时可空。须由现行审计算法计算，不能只哈希数据库行 |
 | | `result_json` | 正常终局结果，可空；取消不伪造正常终局 |
 | | `created_at`、`ended_at` | 创建时间和终态时间；ended／cancelled 才设置 ended_at，paused 不是终态 |
-| `session_members` | `session_id`、`user_id`、`position`、`seat_id` | 冻结的成员与顺序；成员、席位、位置分别在场次内唯一 |
+| `session_members` | `session_id`、`user_id`、`position`、`seat_id` | 开场按席位顺序冻结的成员及位置，与引擎 StartRequest.Seats 一致；成员、席位、位置分别在场次内唯一 |
 | | `display_name`、`bot_strategy`、`ready` | 冻结的名称、策略及原始准备状态；保留成员载荷以核对原证据，不随房间下一场成员变化 |
 | `session_states` | `session_id`、`head_step` | 每场一行当前状态；step 必须与 sessions.head_step 一致 |
 | | `state_version`、`state_data`、`state_digest` | StateBlob 的版本、原始数据和摘要；尚未执行 Start 时可全部为空 |
@@ -183,12 +183,12 @@ Commit 内账目是原始证据，账目表是可核对的查询投影，不是�
 | 房间命令 | 主键查询房间、当前场次头及最新状态，独立查询用户／请求 receipt；执行前验证当前场次 | 全库 Snapshot、其他场次 JSON 解码 |
 | 匹配 | 按 pool_id、entered_at、user_id 选取至多 256 张未预留票据；reservation 索引取确认成员 | 场次历史 |
 | 截止调度 | session_states(next_wakeup_at, session_id)、match_reservations(deadline, id) 范围查询；执行前重读并校验 | 已结束场次及全部票据 |
-| 战绩列表 | session_members(user_id, session_id) 关联 sessions 摘要，按 session_id 稳定游标分页；宿主随后逐场完整审计本人记录 | 摘要查询不读 state_data、start_json、随机材料或 commit_data；完整审计会读所选场次 |
+| 对局记录列表 | session_members(user_id, session_id) 关联 sessions 摘要，按 session_id 稳定游标分页；宿主随后逐场完整审计本人记录 | 摘要查询不读 state_data、start_json、随机材料或 commit_data；完整审计会读所选场次 |
 | 单局目录 | session_hands 的场次与 hand_number 索引 | 整场规则归约 |
 | 回放／回放 | 授权后按场次及 step 范围读取 commits，首期从所需的原始前缀归约 | 其他场次历史；不能因分页跳过必要的前缀验证 |
 | 恢复／审计 | 小型业务元数据和按 ID 每批 256 场加载的状态、材料及有序历史 | 一次性把所有场次大载荷放入内存 |
 
-DDL 中的唯一 `(session_id, hand_number)` 同时支持单局目录排序。战绩关联可能仍需排序，现阶段不复制 created_at 到成员表；在真实数据量上检查查询计划后再决定是否增加物化用户战绩表。数据库 step 为 1 起始的引擎提交编号，对外回放的 0 起始帧及单局局部编号由宿主显式转换，保持现有协议不变。首期不保存每帧快照或周期回放锚点，深分页仍可能需要归约较长前缀，不能承诺 O(页大小) 回放成本。
+DDL 中的唯一 `(session_id, hand_number)` 同时支持单局目录排序。对局记录关联可能仍需排序，现阶段不复制 created_at 到成员表；在真实数据量上检查查询计划后再决定是否增加物化用户对局记录表。数据库 step 为 1 起始的引擎提交编号，对外回放的 0 起始帧及单局局部编号由宿主显式转换，保持现有协议不变。首期不保存每帧快照或周期回放锚点，深分页仍可能需要归约较长前缀，不能承诺 O(页大小) 回放成本。
 
 ### 审计对读取成本的约束
 
@@ -239,7 +239,7 @@ DDL 中的唯一 `(session_id, hand_number)` 同时支持单局目录排序。�
 | 提交确认丢失 | 事务已提交但返回失败时，重试原请求取得原结果，不重复记账或追加历史 |
 | 发牌恢复 | 承诺前后、发牌提交前后的崩溃均不改变原材料，恢复保持原决策截止 |
 | 审计与历史 | 删除／交换／改写提交、服务事件或材料，伪造账目／状态投影和错误 HMAC 均拒绝；拒绝时不改写原证据 |
-| 历史授权 | 战绩只列本人场次；玩家视角与明牌回放不越权，活动场次不暴露私有材料 |
+| 历史授权 | 对局记录只列本人场次；玩家视角与明牌回放不越权，活动场次不暴露私有材料 |
 | 查询与分页 | 普通房间读不访问其他场次大载荷；排序稳定，无 offset 全历史扫描；单局目录与真实生命周期一致 |
 | 性能与容量 | 相同确定性日麻／乐平输入对比旧基准，分别测冷审计、热快照、动作写入、调度与回放；记录行数、读取字节、延迟、分配及 SQLite WAL 增长 |
 | 两种数据库 | SQLite 文件重开、外键、事务／竞态回归；真实 PostgreSQL 相同契约、隔离级别与索引查询计划验证 |

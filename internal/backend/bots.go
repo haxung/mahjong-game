@@ -106,6 +106,9 @@ func (h *Host) setBots(r *Room, user string, count int) error {
 			remaining--
 		}
 	}
+	if len(kept) != len(r.Members) {
+		r.SeatSwap = nil
+	}
 	r.Members = kept
 	for remaining > 0 {
 		name := chooseBotName(r.Members)

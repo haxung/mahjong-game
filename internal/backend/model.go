@@ -78,6 +78,9 @@ func (d *Data) init() {
 }
 
 type Request struct {
+	TargetSeat         api.SeatID      `json:"target_seat,omitempty"`
+	TargetUser         *string         `json:"target_user,omitempty"`
+	SwapID             string          `json:"swap_id,omitempty"`
 	JoinCode           string          `json:"join_code,omitempty"`
 	ContinuationID     string          `json:"continuation_id,omitempty"`
 	BotCount           *int            `json:"bot_count,omitempty"`

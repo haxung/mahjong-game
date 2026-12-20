@@ -295,6 +295,7 @@ func (r *reader) room(id string) error {
 	}
 	room.ID = id
 	room.SessionID = sid.String
+	room.SeatSwap = c.SeatSwap
 	room.Continuation = c.Continuation
 	room.PresenceSince = c.PresenceSince
 	room.Dissolution = c.Dissolution

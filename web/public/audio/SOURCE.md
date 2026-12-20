@@ -8,7 +8,7 @@
 
 从仓库根目录运行 `make web-dev`，访问开发站点的 `/audio/index.html`，例如 <http://127.0.0.1:5173/audio/index.html>。独立页面使用原生播放器，无自动播放、外部运行时资源或新增 npm 依赖；切换素材暂停上一项，页面进入后台暂停播放。也可直接用本地播放器打开音频。
 
-[manifest.json](manifest.json) 使用项目清单版本 `v1.0.0`，是逐文件权威清单：记录建议用途、作者、来源页、实际下载 URL、下载日期、来源页与源包 SHA-256、原包路径、输出文件 SHA-256／大小／时长、原始编码及加工方法。OGG 保持上游文件字节不变；MP3 为本次通过 FFmpeg/libmp3lame 以 128 kbit/s 转码并移除元数据的备选格式。未裁剪、调音量、混音或修改循环点；播放器试听音量不改变文件。
+[manifest.json](manifest.json) 使用项目清单版本 `v1.0.0`，是逐文件权威清单：记录建议用途、作者、来源页、实际下载 URL、下载日期、来源页与源包 SHA-256、原包路径、输出文件 SHA-256／大小／时长、原始编码及加工方法。OGG 保持上游文件字节不变；Shop Theme 使用作者发布包中的普通版 MP3 和 OGG，原样收录。其他上游 MP3 由 FFmpeg/libmp3lame 以 128 kbit/s 转码并移除元数据。未裁剪、调音量、混音或修改循环点；播放器试听音量不改变文件。
 
 ## 来源与许可
 
@@ -17,18 +17,18 @@
 | Casino Audio 1.1 | Kenney Vleugels | [作者发布页](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | 摸牌 2、出牌 3、副露 1、骰子 1 |
 | Interface Sounds 1.0 | Kenney | [作者发布页](https://opengameart.org/content/interface-sounds) | 选牌、点击、确认、失败、轮到自己 |
 | Short jingles | Kenney Vleugels | [作者发布页](https://opengameart.org/content/85-short-music-jingles) | 和牌、流局、整场结束短音各 1 |
-| Heavenly Loop | isaiah658 | [作者发布页](https://opengameart.org/content/heavenly-loop) | 舒缓 BGM 1 |
+| Shop Theme（Buy Something!） | Cleyton Kauffman | [作者发布页](https://opengameart.org/content/shop-theme) | 当前 BGM，轻快 Bossa Nova 普通版 |
 
 四个作者页均实际下载并核对许可字段为 CC0，链接指向 CC0 1.0。Kenney 主站下载返回 403，因此采用作者在 OpenGameArt 发布的包，不声称与当前主站包完全相同。源包不整包入库，只收录所选音频及原始许可，避免将未用资源随静态站点发布。
 
-包内原始许可：[Casino](licenses/casino.txt)、[Interface](licenses/interface.txt)、[Jingles](licenses/jingles.txt)。Jingles 原许可将素材称为 graphics，保持上游原文；其作者音频发布页另明确标注 CC0。Heavenly Loop 的许可依据为作者页的 CC0 字段。完整 [CC0 1.0 法律文本](licenses/CC0-1.0.txt) 从 [Creative Commons](https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt) 保存。
+包内原始许可：[Casino](licenses/casino.txt)、[Interface](licenses/interface.txt)、[Jingles](licenses/jingles.txt)。Jingles 原许可将素材称为 graphics，保持上游原文；其作者音频发布页另明确标注 CC0。Shop Theme 的许可依据为作者页的 CC0 字段。完整 [CC0 1.0 法律文本](licenses/CC0-1.0.txt) 从 [Creative Commons](https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt) 保存。
 
 CC0 不要求署名，但不覆盖第三方可能拥有的人格权、隐私权或商标权，不暗示作者为本游戏背书。未收录游戏提取音频、商业歌曲、来源不明的采样或非商业限定素材。
 
 ## 使用边界与缺口
 
 - 摸牌、出牌和副露候选是筹码操作／落桌／碰撞声，非真实麻将录音；需试听确认是否适合长期重复。
-- 和牌、流局与终局是非人声短音乐，已绑定和牌、流局及整场结束，听感仍待确认。BGM 作者说明支持无缝循环，游戏内循环仍待验收。
+- 和牌、流局与终局是非人声短音乐，已绑定和牌、流局及整场结束，听感仍待确认。Shop Theme 作者标注可循环，游戏内循环仍待验收。
 - 当前版本暂不提供 34 种牌名及吃、碰、杠、立直、自摸、荣和／和等人声，已记入[暂缓待办](../../../docs/roadmap.md#人声麻将语音待办暂缓)。
 - 客户端已实现 BGM／音效分路音量、用户交互解锁、权威状态触发、重复快照去重、重连不补播及隐藏信息保护；不改变通信协议或规则内核。
 

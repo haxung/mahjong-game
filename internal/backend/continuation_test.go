@@ -167,6 +167,7 @@ func TestFinalResultsWaitForAllPlayers(t *testing.T) {
 	if d.Rooms[rid].Status != "waiting" || d.Rooms[rid].SessionID != "" || d.Rooms[rid].Continuation != nil || string(before) != string(jsonBytes(d.Sessions[sid])) {
 		t.Fatal("final acknowledgement changed ledger or did not release room")
 	}
+	mustOK(t, seatCommand(h, "alice", rid, "1", "bob"))
 }
 func TestContinuationConcurrencyAndLostConfirmation(t *testing.T) {
 	store := &failingStore{}
@@ -277,6 +278,12 @@ func TestMatchedFinalResultsReleaseClaimsAfterConfirmation(t *testing.T) {
 	}
 	if room.Kind != RoomMatch || room.JoinCode != "" {
 		t.Fatal("matching allocated short code", room)
+	}
+	mustOK(t, command(h, "alice", "room.ready", room.ID))
+	result = command(h, "bob", "room.ready", room.ID)
+	mustOK(t, result)
+	if err := json.Unmarshal(result.Data, &room); err != nil {
+		t.Fatal(err)
 	}
 	rid, sid := room.ID, room.SessionID
 	mustOK(t, action(h, "alice", rid, sid, "d0", id()))

@@ -87,7 +87,7 @@ for (const engine of ['riichi', 'leping'] as const) {
     await page.getByRole('button', { name: '进入大厅' }).click();
     await expect(page.getByLabel('四人麻将牌桌')).toBeVisible();
     await expect
-      .poll(() => page.evaluate(() => window.audioPlays.includes('/audio/bgm/bgm-calm.mp3')))
+      .poll(() => page.evaluate(() => window.audioPlays.includes('/audio/bgm/bgm-shop-theme.mp3')))
       .toBe(true);
     const tile = page.locator('.hand-tile:enabled').first();
     await tile.click();
@@ -150,7 +150,9 @@ for (const engine of ['riichi', 'leping'] as const) {
     await page.getByLabel('背景音乐音量').fill('12');
     await expect
       .poll(() =>
-        page.evaluate(() => window.audioNodes.find((a) => a.src.endsWith('bgm-calm.mp3'))?.volume),
+        page.evaluate(
+          () => window.audioNodes.find((a) => a.src.endsWith('bgm-shop-theme.mp3'))?.volume,
+        ),
       )
       .toBe(0.12);
     await page.getByLabel('全部静音').check();
@@ -177,7 +179,7 @@ for (const engine of ['riichi', 'leping'] as const) {
     await expect(page.getByLabel('背景音乐音量')).toHaveValue('12');
     await page.getByLabel('全部静音').uncheck();
     await expect
-      .poll(() => page.evaluate(() => window.audioPlays.includes('/audio/bgm/bgm-calm.mp3')))
+      .poll(() => page.evaluate(() => window.audioPlays.includes('/audio/bgm/bgm-shop-theme.mp3')))
       .toBe(true);
     expect(
       await page.evaluate(() => window.audioPlays.some((x) => x.includes('tile-discard'))),
@@ -248,7 +250,7 @@ test('真实练习房开局、机器人摸打、手动出牌、后台静音与�
   await expect
     .poll(() =>
       page.evaluate(() =>
-        window.audioNodes.some((a) => a.src.endsWith('bgm-calm.mp3') && !a.paused),
+        window.audioNodes.some((a) => a.src.endsWith('bgm-shop-theme.mp3') && !a.paused),
       ),
     )
     .toBe(true);
@@ -262,7 +264,7 @@ test('真实练习房开局、机器人摸打、手动出牌、后台静音与�
   await expect
     .poll(() =>
       page.evaluate(() =>
-        window.audioNodes.some((a) => a.src.endsWith('bgm-calm.mp3') && !a.paused),
+        window.audioNodes.some((a) => a.src.endsWith('bgm-shop-theme.mp3') && !a.paused),
       ),
     )
     .toBe(true);
@@ -304,7 +306,7 @@ test('音材加载失败可重试且不阻塞命令，手机声音面板可操�
   await page.unroute('**/audio/bgm/*.mp3');
   await page.getByRole('button', { name: '重试声音' }).click();
   await expect
-    .poll(() => page.evaluate(() => window.audioPlays.includes('/audio/bgm/bgm-calm.mp3')))
+    .poll(() => page.evaluate(() => window.audioPlays.includes('/audio/bgm/bgm-shop-theme.mp3')))
     .toBe(true);
   await expect(page.locator('.audio-controls summary')).not.toContainText('待重试');
 });

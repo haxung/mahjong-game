@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math"
 	"reflect"
+	"sort"
 	"time"
 
 	api "mahjong/pkg/engineapi"
@@ -18,7 +19,7 @@ func protect(fn func() error) (err error) {
 	return fn()
 }
 func (h *Host) start(d *Data, r *Room, now time.Time) error {
-	if len(r.Members) != r.Binding.Rules.SeatCount {
+	if r.SeatSwap != nil || len(r.Members) != r.Binding.Rules.SeatCount {
 		return fail("INVALID_STATE")
 	}
 	for _, m := range r.Members {
@@ -34,6 +35,7 @@ func (h *Host) start(d *Data, r *Room, now time.Time) error {
 		return fail("CORRUPT_STATE")
 	}
 	s := &Session{ID: uuid7(), RoomID: r.ID, Binding: r.Binding, Members: append([]Member(nil), r.Members...), Status: "preparing", VerificationPolicy: r.VerificationPolicy, Accounts: map[string]api.Account{}, Batches: map[string]bool{}, SeenDecisions: map[string]bool{}, SeenEntropy: map[string]bool{}, SeenContinue: map[string]bool{}}
+	sort.Slice(s.Members, func(i, j int) bool { return s.Members[i].Seat < s.Members[j].Seat })
 	s.Start = api.StartRequest{SessionID: s.ID, HandID: s.ID + "/hand/1", Rules: r.Binding.Rules, Initialization: json.RawMessage(`{}`)}
 	for _, m := range s.Members {
 		s.Start.Seats = append(s.Start.Seats, m.Seat)

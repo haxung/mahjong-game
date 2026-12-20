@@ -24,12 +24,13 @@ Run 每 100ms 按索引查找有到期工作或待消费材料的活动房间，
 
 手动 Tick 等待其本轮已启动任务完成，供测试和受控维护使用；后台 Run 不等待一个房间的规则处理才启动下一轮。错误回调可能由不同任务调用，接收者应支持并发。
 
-## 生命周期目标
+## 生命周期约束
 
-- game.continue 绑定当前 session_id 与 continuation_id，确认名单、最后确认触发的引擎推进及请求结果同事务保存；与截止调度共用房间锁，最多推进一次。终局确认只释放房间，保留已提交结算。
+- game.continue 绑定当前 session_id 与 continuation_id，确认名单、最后确认触发的引擎推进及请求结果同事务保存；与截止调度共用房间锁，最多推进一次。终局确认只完成房间状态转换，保留已提交结算。
 - room.dissolve 必须带当前 session_id；旧场次请求返回 STALE_SESSION，不能进入新场次的解散票。投票与动作／超时按同一房间锁串行，通过时房间逻辑关闭、资格释放和取消记录同批提交；活动索引使用独立短锁，详见[解散策略](dissolution.md)。
 - match.join 返回唯一 ticket_id；match.cancel 必须绑定该票据。
-- match.confirm 必须携带 ticket_id 和 reservation_id；保留票据重新预留也需要确认新 reservation。
+- match.confirm 必须携带 ticket_id 和 reservation_id；保留票据重新预留也需要确认新 reservation。最后一人确认时在匹配池事务内创建等待房间并转移资格；最后一人准备时在房间事务内开场。
+- room.seat 绑定目标席位和当前占位者，room.swap.accept／room.swap.cancel 绑定申请 ID；申请、座位交换、准备状态、加入、离开及开场按同一房间锁串行，提交由房间 CAS 仲裁。命令语义见[换位契约](api.md#等待阶段换位)。
 - 成功请求先查询原幂等结果，再验证当前目标，保证完成过的旧请求重试仍返回原结果。
 - 暂停和取消记为独立 ServiceEvent，保留原因及发生时的引擎 revision，不伪造正常规则结束。
 

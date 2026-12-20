@@ -410,6 +410,10 @@ a:hover {
 .seat-card .muted {
   font-size: 12px;
 }
+.seat-card button {
+  display: block;
+  margin: 12px auto 0;
+}
 .avatar {
   margin: auto;
   display: grid;
@@ -2906,4 +2910,233 @@ footer a {
   align-items: center;
   gap: 4px;
   font-size: 12px;
+}
+
+.rules-help-button,
+.is-playing .room-tools .rules-help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+.is-playing .room-tools .rules-help-button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  flex-basis: 28px;
+  font-size: 16px;
+}
+.rules-dialog {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #d8e0d3;
+  border-radius: 18px;
+  background: #fffef9;
+  color: #243d36;
+  font-size: 14px;
+  box-shadow: 0 24px 90px #061e1b55;
+  overflow: hidden;
+}
+.rules-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: contain;
+}
+.rules-dialog::backdrop {
+  background: #0b241eb8;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.rules-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 14px;
+}
+.rules-dialog-header h1 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.rules-dialog-header button,
+.is-playing .room-tools .rules-dialog-header button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f1f3ed;
+  border-color: #d9e0d3;
+  color: #243d36;
+  font-size: 22px;
+  line-height: 1;
+}
+.rules-dialog-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 24px 14px;
+  border-bottom: 1px solid #e0e3d6;
+}
+.rules-dialog-nav small {
+  flex-basis: 100%;
+  color: #687666;
+}
+.rules-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #edf1e8;
+}
+.rules-switch button,
+.is-playing .room-tools .rules-switch button {
+  flex: 1;
+  border: 0;
+  padding: 7px 13px;
+  font-size: 13px;
+  color: #34574a;
+  background: transparent;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.rules-switch button[aria-pressed='true'],
+.is-playing .room-tools .rules-switch button[aria-pressed='true'] {
+  color: #fffef9;
+  background: #255541;
+}
+.rules-dialog-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 28px;
+}
+.rules-section + .rules-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e3d6;
+}
+.rules-section h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+  color: #234d40;
+}
+.rules-section p {
+  margin: 10px 0;
+}
+.rules-section ul {
+  padding-left: 1.2em;
+  margin: 10px 0 0;
+}
+.rules-section li + li {
+  margin-top: 7px;
+}
+.rules-definitions {
+  margin: 12px 0;
+}
+.rules-definitions > div {
+  display: grid;
+  grid-template-columns: minmax(66px, auto) 1fr;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+.rules-definitions dt {
+  font-weight: 650;
+  color: #245441;
+}
+.rules-definitions dd {
+  margin: 0;
+}
+.rules-example {
+  background: #f0f3eb;
+  padding: 12px;
+  border-radius: 9px;
+  margin: 10px 0;
+}
+.rules-example strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.rules-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  --tile-w: 25px;
+  --tile-h: 34px;
+}
+.rules-tiles > span {
+  display: flex;
+  gap: 2px;
+}
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 12px 0;
+  text-align: left;
+}
+.rules-table th,
+.rules-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #e5eadf;
+  vertical-align: top;
+}
+.rules-table thead {
+  background: #eaf0e8;
+  color: #285440;
+}
+.rules-pattern-table :is(th, td):not(:first-child) {
+  white-space: nowrap;
+  text-align: center;
+  min-width: 40px;
+}
+.rules-table th[scope='row'] {
+  font-weight: 650;
+}
+.rules-table small {
+  display: block;
+  color: #647467;
+  font-weight: 400;
+  margin-top: 3px;
+}
+@media (max-width: 480px) {
+  .rules-dialog-header {
+    padding: 14px 14px 10px;
+  }
+  .rules-dialog-header h1 {
+    font-size: 19px;
+  }
+  .rules-dialog-nav {
+    padding: 0 14px 10px;
+    gap: 6px;
+  }
+  .rules-switch {
+    width: 100%;
+  }
+  .rules-dialog-body {
+    padding: 14px;
+  }
+  .rules-tiles {
+    --tile-w: 21px;
+    --tile-h: 29px;
+    gap: 7px;
+  }
+  .rules-table th,
+  .rules-table td {
+    padding: 7px 5px;
+  }
 }
