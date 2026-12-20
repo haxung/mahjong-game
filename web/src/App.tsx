@@ -110,10 +110,10 @@ export function App() {
     >
       {!playing && (
         <header className="app-header">
-          <a className="brand" href="/" aria-label="青雀首页">
-            <span className="brand-mark">雀</span>
+          <a className="brand" href="/" aria-label="竹间牌话首页">
+            <span className="brand-mark">竹</span>
             <span>
-              青雀<small>ONLINE MAHJONG</small>
+              竹间牌话<small>ONLINE MAHJONG</small>
             </span>
           </a>
           <div className="header-right">
@@ -200,7 +200,7 @@ export function App() {
             <span className="welcome-rule">四人日麻 · 乐平麻将</span>
           </section>
           <section className="panel login-panel">
-            <span className="eyebrow">WELCOME TO QINGQUE</span>
+            <span className="eyebrow">WELCOME TO THE TABLE</span>
             <h2>入座之前</h2>
             <p className="muted">开发环境使用昵称登录。每位玩家使用不同昵称。</p>
             <form
@@ -667,12 +667,34 @@ export function App() {
         />
       )}
       <footer>
-        <span>青雀 · {activeEngine === 'leping' ? '乐平麻将' : '现代四人日麻'}</span>
+        <span>竹间牌话 · {activeEngine === 'leping' ? '乐平麻将' : '现代四人日麻'}</span>
         <span>
           规则预设 {activeEngine === 'leping' ? 'leping/v1.0.0' : 'riichi-modern/v1.0.0'} ·{' '}
           <a href="/tiles/SOURCE.md" target="_blank" rel="noreferrer">
-            牌面素材 / CC0
+            牌面素材
           </a>
+          {' · '}
+          <a href="/audio/SOURCE.md" target="_blank" rel="noreferrer">
+            音材来源
+          </a>
+          {' · '}
+          <a href="/licenses/THIRD-PARTY.txt" target="_blank" rel="noreferrer">
+            第三方许可证
+          </a>
+          {' · '}
+          <a href="/licenses/AGPL-3.0.txt" target="_blank" rel="noreferrer">
+            AGPL-3.0
+          </a>
+          {' · '}
+          <a
+            href={import.meta.env.VITE_SOURCE_URL || 'https://github.com/haxung/mahjong-game'}
+            target="_blank"
+            rel="noreferrer"
+          >
+            源码
+          </a>
+          <br />
+          <span>© 2026 haxung 及贡献者 · 软件按许可证条款提供，无担保</span>
         </span>
       </footer>
     </div>

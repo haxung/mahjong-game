@@ -80,9 +80,14 @@ DOCKER_BUILD_FLAGS ?=
 .PHONY: build install run docker-build deploy-check compose-up compose-down deps
 build:
 	$(GO) build -trimpath -o bin/mahjong-server ./cmd/server
+	install -d bin/licenses
+	install -m 644 LICENSE bin/licenses/AGPL-3.0.txt
+	install -m 644 licenses/PROJECT-NOTICE.txt licenses/GO-DEPENDENCIES.txt licenses/GO-STDLIB.txt bin/licenses/
 install: build
 	install -d "$(DESTDIR)$(PREFIX)/bin"
 	install -m 755 bin/mahjong-server "$(DESTDIR)$(PREFIX)/bin/mahjong-server"
+	install -d "$(DESTDIR)$(PREFIX)/share/mahjong-server/licenses"
+	install -m 644 bin/licenses/AGPL-3.0.txt bin/licenses/PROJECT-NOTICE.txt bin/licenses/GO-DEPENDENCIES.txt bin/licenses/GO-STDLIB.txt "$(DESTDIR)$(PREFIX)/share/mahjong-server/licenses/"
 run:
 	$(GO) run ./cmd/server -config "$(CONFIG)"
 docker-build:

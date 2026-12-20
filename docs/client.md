@@ -60,11 +60,11 @@ make web-dev
 
 ## 资源与依赖
 
-牌面为 FluffyStuff/riichi-mahjong-tiles 的 Regular SVG，已固定上游提交，随静态文件打包。来源及许可证保存在 `web/public/tiles/SOURCE.md`、`LICENSE.md`。37 种可见牌面覆盖 34 种牌面及三种赤五，实体 ID 保持后端原编号。
+37 种牌面及正面空白 SVG 为 FluffyStuff/riichi-mahjong-tiles 的 Regular SVG，已固定上游提交，随静态文件打包。第三方来源、许可证与核对范围见[牌面素材说明](../web/public/tiles/SOURCE.md)。37 种可见牌面覆盖 34 种牌面及三种赤五，实体 ID 保持后端原编号。
 
 音材来源、许可与逐文件校验见[音材库说明](../web/public/audio/SOURCE.md)，开发站点 `/audio/index.html` 可独立试听；播放行为见[声音](#声音)。牌名报读与动作宣言人声列入[暂缓待办](roadmap.md#人声麻将语音待办暂缓)。
 
-React/ReactDOM 负责组件渲染与交互，替代方案为 Vue 或原生 DOM；TypeScript 约束协议和展示类型，Vite 构建并提供开发代理；Vitest 验证实体、动作和连接行为，Playwright 做真实浏览器联调，Prettier 统一前端格式。使用 CSS 和本地 SVG，不额外引入游戏引擎、UI 框架、状态库或字体 CDN。
+React/ReactDOM 负责组件渲染与交互，替代方案为 Vue 或原生 DOM；TypeScript 约束协议和展示类型，Vite 构建并提供开发代理；Vitest 验证实体、动作和连接行为，Playwright 做真实浏览器联调，Prettier 统一前端格式。使用 CSS 和本地 SVG，不额外引入游戏引擎、UI 框架、状态库或字体 CDN。发布产物的第三方通知及维护要求见[许可说明](../licenses/README.md)。
 
 ## 声音
 

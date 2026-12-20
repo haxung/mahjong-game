@@ -35,7 +35,7 @@ make install
 ~/.local/bin/mahjong-server -config /absolute/path/config.toml
 ```
 
-`PREFIX` 默认 `$HOME/.local`，支持 `PREFIX=/usr/local` 和打包用 `DESTDIR`。安装只复制可执行文件，配置自行保存；直接运行二进制时，相对数据和日志路径以当前工作目录为准。
+`PREFIX` 默认 `$HOME/.local`，支持 `PREFIX=/usr/local` 和打包用 `DESTDIR`。安装复制可执行文件及[项目和第三方许可证](../licenses/README.md)，配置自行保存；直接运行二进制时，相对数据和日志路径以当前工作目录为准。
 
 ### 启动排错
 

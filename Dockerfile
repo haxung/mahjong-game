@@ -4,6 +4,7 @@ COPY Makefile ./
 COPY web/package.json web/package-lock.json ./web/
 RUN make web-deps
 COPY web ./web
+ARG VITE_SOURCE_URL
 RUN make web-build
 
 FROM golang:1.26.10-bookworm AS build
@@ -17,10 +18,13 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY pkg ./pkg
 COPY rules ./rules
+COPY LICENSE ./LICENSE
+COPY licenses ./licenses
 RUN CGO_ENABLED=0 make build
 
 FROM debian:bookworm-slim
 LABEL org.opencontainers.image.version="v1.0.0"
+LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 RUN apt-get update && apt-get install -y --no-install-recommends nginx ca-certificates util-linux \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 mahjong && useradd --uid 1000 --gid 1000 --no-create-home mahjong \
@@ -29,6 +33,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends nginx ca-certif
 WORKDIR /app
 
 COPY --from=build /src/bin/mahjong-server /usr/local/bin/mahjong-server
+COPY --from=build /src/bin/licenses /usr/local/share/mahjong-server/licenses
 COPY --from=web-build /src/web/dist /app/web
 COPY deploy/nginx-main.conf /app/nginx.conf
 COPY deploy/nginx.conf /app/nginx-server.conf

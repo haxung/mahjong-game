@@ -11,6 +11,7 @@
 | 维护服务端 | [宿主实现](backend.md) → [引擎契约](engine-api.md) → [并发](concurrency.md)与[存储](storage.md) |
 | 了解麻将术语与玩法 | [术语表](terminology.md) → [日麻](rules/riichi.md)／[乐平](rules/leping.md) |
 | 维护玩法 | 对应玩法规则 → 对应引擎契约 → [版本策略](versions.md) → [验收矩阵](testing/matrix.md) |
+| 许可与素材 | [第三方许可证与素材来源](../licenses/README.md) |
 | 验证与部署 | [开发规范](development.md) → [测试策略](testing.md) → [专项指南](testing/integration.md)／[运行指南](operations.md) |
 
 ## 文档职责

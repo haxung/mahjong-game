@@ -1,0 +1,11 @@
+竹间牌话 (mahjong-game)
+Copyright (C) 2026 haxung and contributors
+
+The project's original code, documentation and original assets without
+separate license notices are licensed under the GNU Affero General Public
+License, version 3 only (AGPL-3.0-only).
+The software is provided without warranty under the terms of that license.
+See AGPL-3.0.txt for the full license text.
+Third-party components and separately licensed assets retain their own terms.
+
+Source repository: https://github.com/haxung/mahjong-game

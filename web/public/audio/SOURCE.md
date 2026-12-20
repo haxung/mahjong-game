@@ -1,6 +1,6 @@
-# 初版音材库
+# 音材来源与许可
 
-整理日期：2026-11-08。原有 16 项候选、32 个音频文件；另有 3 项原创动作短音，约 2 MB，全部采用 CC0 1.0。可商用、修改和随游戏分发，无需另行申请授权或强制署名；仍自愿保留作者及来源。这里的“免授权”指无需单独申请，不表示没有许可依据，也不保证上传者的权利声明绝对无误。
+初次整理日期为 2026-11-08，最近来源核对日期为 2026-12-20。当前共 35 个音频文件，包括 32 个上游文件及 3 个原创合成动作短音，许可记录均为 CC0 1.0。可商用、修改和随游戏分发，无需另行申请授权或强制署名；仍自愿保留作者及来源。这里的“免授权”指无需单独申请，不表示没有许可依据，也不保证上传者的权利声明绝对无误。
 
 已接入客户端 BGM、桌面动作、界面提示和结算音效，具体触发及恢复边界见[客户端说明](../../../docs/client.md#声音)。已验证本地 Chromium 播放；未完成人工听感、BGM 循环接缝及移动端兼容验收。文件名表示建议用途，不是已确定的最终音效。
 
@@ -21,7 +21,7 @@
 
 四个作者页均实际下载并核对许可字段为 CC0，链接指向 CC0 1.0。Kenney 主站下载返回 403，因此采用作者在 OpenGameArt 发布的包，不声称与当前主站包完全相同。源包不整包入库，只收录所选音频及原始许可，避免将未用资源随静态站点发布。
 
-包内原始许可：[Casino](licenses/casino.txt)、[Interface](licenses/interface.txt)、[Jingles](licenses/jingles.txt)。Jingles 原许可将素材称为 graphics，保持上游原文；其作者音频发布页另明确标注 CC0。Shop Theme 的许可依据为作者页的 CC0 字段。完整 [CC0 1.0 法律文本](licenses/CC0-1.0.txt) 从 [Creative Commons](https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt) 保存。
+包内原始许可：[Casino](licenses/casino.txt)、[Interface](licenses/interface.txt)、[Jingles](licenses/jingles.txt)。Jingles 原许可将素材称为 graphics，保持上游原文；其作者音频发布页另明确标注 CC0。Shop Theme 的许可依据为 2026-11-20 下载时作者页的 CC0 字段，清单保存了来源页、下载 URL 及源包 SHA-256。2026-12-20 复核时作者页无法重新访问，未取得独立原页快照。Kenney 的三个素材包也可通过其官网核对许可：[Casino Audio](https://kenney.nl/assets/casino-audio)、[Interface Sounds](https://kenney.nl/assets/interface-sounds)、[Music Jingles](https://kenney.nl/assets/music-jingles)。完整 [CC0 1.0 法律文本](licenses/CC0-1.0.txt) 从 [Creative Commons](https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt) 保存。
 
 CC0 不要求署名，但不覆盖第三方可能拥有的人格权、隐私权或商标权，不暗示作者为本游戏背书。未收录游戏提取音频、商业歌曲、来源不明的采样或非商业限定素材。
 
@@ -34,7 +34,7 @@ CC0 不要求署名，但不覆盖第三方可能拥有的人格权、隐私权�
 
 ## 验证范围
 
-本次核验源 ZIP 完整性、包内许可、四个作者页的 CC0 标注；对全部 OGG／MP3 执行 FFmpeg 完整解码并用 FFprobe 读取时长和编码。清单文件校验及构建检查的实际执行结果见 [测试记录](../../../docs/testing/records/2026-11.md)。音频可解码不等于听感或浏览器播放验收通过。
+本次核验源 ZIP 完整性、包内许可、四个作者页的 CC0 标注；对全部 OGG／MP3 执行 FFmpeg 完整解码并用 FFprobe 读取时长和编码。清单文件校验及构建检查的实际执行结果见 [测试记录](../../../docs/testing/records/2026-11.md)。音频可解码不等于听感或浏览器播放验收通过。2026-12-20 再次核对当前清单的全部 35 个文件的字节数与 SHA-256，一致。
 
 
 ## 当前出牌绑定
